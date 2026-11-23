@@ -1,5 +1,9 @@
 # AGENTS.md — blog_site_2026
 
+## ⚠️ Pre-coding requirement
+
+**Before writing or modifying any code, you MUST read `@CODE_STANDARDS.md` in the repository root.** This file contains absolute prohibitions and style rules that prevent repeated AI mistakes. Failure to consult it will result on-guideline code (invalid styling, wrong import paths, missing guards, etc.).
+
 ## Quick commands
 
 | Action | Command |
