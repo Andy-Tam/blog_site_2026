@@ -1,4 +1,5 @@
 import { api } from "./apiService";
+import type { Tag } from "./tagService";
 
 const API_BASE = "http://localhost:3000";
 
@@ -7,6 +8,11 @@ export interface Article {
   title: string;
   slug: string;
   content: string;
+  publishStatus?: string;
+  isPublic?: boolean;
+  categoryId?: number | null;
+  category?: { id: number; name: string } | null;
+  tags?: Tag[];
   createdAt?: string;
   updatedAt?: string;
   updatedBy?: string;
@@ -19,6 +25,15 @@ interface PaginatedResponse {
   page: number;
   limit: number;
   totalPages: number;
+}
+export interface ArticleFormData {
+  title: string;
+  slug: string;
+  content: string;
+  publishStatus?: string;
+  isPublic?: boolean;
+  categoryId?: number | null;
+  tagIds?: number[];
 }
 export async function fetchArticles({
   currentPage,
@@ -43,18 +58,14 @@ export async function fetchArticleBySlug(slug: string): Promise<Article> {
   return response.data;
 }
 
-export async function createArticle(data: {
-  title: string;
-  slug: string;
-  content: string;
-}): Promise<Article> {
+export async function createArticle(data: ArticleFormData): Promise<Article> {
   const response = await api.post<Article>(`${API_BASE}/articles`, data);
   return response.data;
 }
 
 export async function updateArticle(
   id: number,
-  data: { title: string; slug: string; content: string },
+  data: ArticleFormData,
 ): Promise<Article> {
   const response = await api.patch<Article>(`${API_BASE}/articles/${id}`, data);
   return response.data;
