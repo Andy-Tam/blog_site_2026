@@ -32,7 +32,7 @@ export class ArticlesController {
   @Get()
   async paginate(@Query('page') page?: string, @Query('limit') limit?: string) {
     return this.articlesService.paginate({
-      relations: { createdByUser: true, category: true },
+      relations: { createdByUser: true, category: true, tags: true },
       where: { isPublic: true, publishStatus: PublishStatus.PUBLISHED },
       page: page ? parseInt(page, 10) : 1,
       limit: limit ? parseInt(limit, 10) : 5,
@@ -51,7 +51,7 @@ export class ArticlesController {
     return this.articlesService.paginate({
       // select: { createdByUser: { id: true, displayName: true } },
       where: { createdBy: req.user.id },
-      relations: { createdByUser: true, category: true },
+      relations: { createdByUser: true, category: true, tags: true },
       page: page ? parseInt(page, 10) : 1,
       limit: limit ? parseInt(limit, 10) : 5,
       order: { updatedAt: 'DESC' },
@@ -62,7 +62,7 @@ export class ArticlesController {
   findOne(@Param('slug') slug: string) {
     return this.articlesService.findOne({
       select: { createdByUser: { id: true, displayName: true } },
-      relations: { createdByUser: true, category: true },
+      relations: { createdByUser: true, category: true, tags: true },
       where: { slug },
     });
   }
