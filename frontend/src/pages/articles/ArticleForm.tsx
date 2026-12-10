@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Container,
   Box,
@@ -10,6 +10,7 @@ import {
   MenuItem,
   InputLabel,
   Checkbox,
+  FormControl,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate, useParams } from "react-router-dom";
@@ -18,7 +19,10 @@ import {
   createArticle,
   updateArticle,
   fetchArticleBySlug,
+  type ArticleFormData,
 } from "../../service/articleService";
+import { fetchCategories } from "../../service/categoryService";
+import { fetchTags, createTag } from "../../service/tagService";
 import RichTextEditor from "../../components/RichTextEditor";
 import { Controller, useForm } from "react-hook-form";
 import { locale } from "../../config/locale";
@@ -32,32 +36,61 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
     enabled: mode === "edit" && !!existingSlug,
   });
 
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const { data: tags } = useQuery({
+    queryKey: ["tags"],
+    queryFn: fetchTags,
+  });
+
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const queryClient = useQueryClient();
+  const [newTagName, setNewTagName] = useState("");
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, setValue, getValues } = useForm({
     defaultValues: {
       title: "",
       slug: "",
       content: "",
       publishStatus: "Drafted",
       isPublic: true,
+      categoryId: "",
+      tagIds: [] as number[],
     },
   });
 
   useEffect(() => {
     if (mode === "create" || !existingArticle) return;
-    reset(existingArticle);
+    reset({
+      ...existingArticle,
+      publishStatus: existingArticle.publishStatus ?? "DRAFT",
+      // The article API returns the full category object; use it as the
+      // default value so an existing article keeps its category in edit mode.
+      categoryId:
+        existingArticle.category?.id ?? existingArticle.categoryId ?? "",
+      tagIds: existingArticle.tags?.map((tag) => tag.id) ?? [],
+    });
   }, [existingArticle, mode, reset]);
 
+  const createTagMutation = useMutation({
+    mutationFn: (name: string) => createTag(name),
+    onSuccess: (tag) => {
+      queryClient.invalidateQueries({ queryKey: ["tags"] });
+      setValue("tagIds", [...(getValues("tagIds") ?? []), tag.id]);
+      setNewTagName("");
+    },
+    onError: (err: any) => {
+      console.log(err.response?.data?.message);
+    },
+  });
+
   const mutation = useMutation({
-    mutationFn: (articleData: {
-      title: string;
-      slug: string;
-      content: string;
-    }) =>
+    mutationFn: (articleData: ArticleFormData) =>
       mode === "edit" && existingArticle
         ? updateArticle(existingArticle.id, articleData)
         : createArticle(articleData),
@@ -71,7 +104,14 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   });
 
   const onSubmit = (data: any) => {
-    mutation.mutate(data);
+    mutation.mutate({
+      ...data,
+      categoryId:
+        data.categoryId === "" || data.categoryId == null
+          ? null
+          : Number(data.categoryId),
+      tagIds: data.tagIds ?? [],
+    });
   };
 
   const submitting = mutation.isPending;
@@ -149,6 +189,93 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
               </>
             )}
           />
+
+          <Controller
+            name="categoryId"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                select
+                fullWidth
+                label={locale.article.categoryLabel}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              >
+                <MenuItem value="">{locale.article.noCategory}</MenuItem>
+                {(categories ?? []).map((category) => (
+                  <MenuItem key={category.id} value={category.id}>
+                    {category.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+          />
+
+          <Controller
+            name="tagIds"
+            control={control}
+            render={({ field }) => (
+              <FormControl fullWidth>
+                <InputLabel id="article-tags-label">
+                  {locale.article.tagsLabel}
+                </InputLabel>
+                <Select
+                  labelId="article-tags-label"
+                  multiple
+                  label={locale.article.tagsLabel}
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  renderValue={(selected) =>
+                    (selected as number[])
+                      .map(
+                        (id) =>
+                          tags?.find((tag) => tag.id === id)?.name ??
+                          String(id),
+                      )
+                      .join(", ")
+                  }
+                >
+                  {(tags ?? []).map((tag) => (
+                    <MenuItem key={tag.id} value={tag.id}>
+                      <Checkbox
+                        checked={(field.value ?? []).includes(tag.id)}
+                      />
+                      {tag.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+          />
+
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <TextField
+              label={locale.article.newTagPlaceholder}
+              variant="outlined"
+              fullWidth
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (newTagName.trim()) {
+                    createTagMutation.mutate(newTagName.trim());
+                  }
+                }
+              }}
+            />
+            <Button
+              variant="outlined"
+              disabled={
+                !newTagName.trim() || createTagMutation.isPending
+              }
+              onClick={() => createTagMutation.mutate(newTagName.trim())}
+            >
+              {locale.article.addTag}
+            </Button>
+          </Box>
 
           <Controller
             name="slug"
