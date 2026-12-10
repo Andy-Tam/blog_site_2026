@@ -11,6 +11,7 @@ import {
   CircularProgress,
   Alert,
   Pagination,
+  Chip,
 } from "@mui/material";
 import axios from "axios";
 import { formatDate } from "../utils/datetime-utils";
@@ -30,6 +31,8 @@ interface Article {
   createdAt?: string;
   updatedAt?: string;
   createdByUser: User;
+  category?: { id: number; name: string } | null;
+  tags?: { id: number; name: string }[];
 }
 
 
@@ -118,7 +121,7 @@ export default function HomePage() {
                     variant="subtitle2"
                     sx={{
                       color: "inherit",
-                      mb: 4,
+                      mb: 2,
                     }}
                   >
                     {locale.article.updatedAt}
@@ -130,6 +133,28 @@ export default function HomePage() {
                       <>{formatDate(new Date(article.updatedAt))}</>
                     )}
                   </Typography>
+
+                  {(article.category || (article.tags ?? []).length > 0) && (
+                    <Box
+                      sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2 }}
+                    >
+                      {article.category && (
+                        <Chip
+                          label={article.category.name}
+                          color="primary"
+                          size="small"
+                        />
+                      )}
+                      {(article.tags ?? []).map((tag) => (
+                        <Chip
+                          key={tag.id}
+                          label={tag.name}
+                          size="small"
+                          variant="outlined"
+                        />
+                      ))}
+                    </Box>
+                  )}
 
                   <Typography
                     variant="body2"
