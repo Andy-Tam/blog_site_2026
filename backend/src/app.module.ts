@@ -10,10 +10,13 @@ import { Article } from './module/articles/entities/article.entity.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { User } from './module/users/entities/user.entity.js';
 import { Category } from './module/category/entities/category.entity.js';
+import { CategoriesModule } from './module/category/categories.module.js';
+import { Tag } from './module/tags/entities/tag.entity.js';
+import { TagsModule } from './module/tags/tags.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
-const entities = [Article, User, Category]
+const entities = [Article, User, Category, Tag]
 
 @Module({
   imports: [
@@ -38,7 +41,7 @@ const entities = [Article, User, Category]
       synchronize: true,
     }),
 
-    ArticlesModule,AuthModule
+    ArticlesModule, AuthModule, CategoriesModule, TagsModule
   ],
   controllers: [AppController],
   providers: [AppService],
