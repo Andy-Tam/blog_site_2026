@@ -1,15 +1,15 @@
 import {
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
   Entity,
-  PrimaryGeneratedColumn,
   ManyToOne,
+  ManyToMany,
   JoinColumn,
+  JoinTable,
 } from 'typeorm';
 import { BaseEntity } from '../../../library/base.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Category } from '../../category/entities/category.entity.js';
+import { Tag } from '../../tags/entities/tag.entity.js';
 
 export enum PublishStatus {
   DRAFT = 'DRAFT',
@@ -47,4 +47,12 @@ export class Article extends BaseEntity {
   @ManyToOne(() => Category, (cat) => cat.articles, { nullable: true })
   @JoinColumn({ name: 'category_id' })
   category: Category;
+
+  @ManyToMany(() => Tag, (tag) => tag.articles)
+  @JoinTable({
+    name: 'article_tags',
+    joinColumn: { name: 'article_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'tag_id', referencedColumnName: 'id' },
+  })
+  tags: Tag[];
 }
