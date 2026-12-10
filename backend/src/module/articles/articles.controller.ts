@@ -62,7 +62,7 @@ export class ArticlesController {
   findOne(@Param('slug') slug: string) {
     return this.articlesService.findOne({
       select: { createdByUser: { id: true, displayName: true } },
-      relations: { createdByUser: true },
+      relations: { createdByUser: true, category: true },
       where: { slug },
     });
   }
