@@ -1,7 +1,11 @@
-import React from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table-row";
+import { TableCell } from "@tiptap/extension-table-cell";
+import { TableHeader } from "@tiptap/extension-table-header";
 import { Box, Button, ButtonGroup, Paper } from "@mui/material";
+import { useEffect } from "react";
 
 interface RichTextEditorProps {
   content: string;
@@ -13,12 +17,25 @@ export default function RichTextEditor({
   onChange,
 }: RichTextEditorProps) {
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [
+      StarterKit,
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableCell,
+      TableHeader,
+    ],
     content,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
   });
+
+  useEffect(() => {
+    const currentHtml = editor?.getHTML();
+    if (editor && content !== undefined && content !== currentHtml) {
+      editor.commands.setContent(content || "", { emitUpdate: false });
+    }
+  }, [content, editor]);
 
   if (!editor) return null;
 
@@ -28,7 +45,6 @@ export default function RichTextEditor({
       <Box
         sx={{
           p: 1,
-          bgcolor: "#f8fafc",
           borderBottom: "1px solid #e2e8f0",
           display: "flex",
           flexWrap: "wrap",
@@ -53,7 +69,7 @@ export default function RichTextEditor({
               editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
             variant={
-              editor.isActive("heading", { level: 2 })
+              editor.isActive("heading", { level: 1 })
                 ? "contained"
                 : "outlined"
             }
@@ -124,6 +140,46 @@ export default function RichTextEditor({
             ” 引用
           </Button>
         </ButtonGroup>
+
+        <ButtonGroup size="small" variant="outlined">
+          <Button
+            onClick={() =>
+              // editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+              editor.chain().insertTable({ rows: 1, cols: 1, withHeaderRow: true }).run()
+            }
+            variant={editor.isActive("table") ? "contained" : "outlined"}
+          >
+            {/* 📊 表格 */}
+            表格
+          </Button>
+          {editor.isActive("table") && (
+            <>
+              <Button
+                onClick={() => editor.chain().focus().addRowAfter().run()}
+              >
+                +列
+              </Button>
+              <Button onClick={() => editor.chain().focus().deleteRow().run()}>
+                -列
+              </Button>
+              <Button
+                onClick={() => editor.chain().focus().addColumnAfter().run()}
+              >
+                +行
+              </Button>
+              <Button
+                onClick={() => editor.chain().focus().deleteColumn().run()}
+              >
+                -行
+              </Button>
+              <Button
+                onClick={() => editor.chain().focus().deleteTable().run()}
+              >
+                刪除表格
+              </Button>
+            </>
+          )}
+        </ButtonGroup>
       </Box>
 
       {/* 編輯區域 */}
@@ -134,8 +190,8 @@ export default function RichTextEditor({
           minHeight: 300,
           "& .ProseMirror": {
             outline: "none",
-            minHeight: 280,
-            lineHeight: 1.7,
+            // minHeight: 280,
+            lineHeight: 1.5,
           },
           "& .ProseMirror pre": {
             bgcolor: "#1e293b",
@@ -148,6 +204,25 @@ export default function RichTextEditor({
             borderLeft: "4px solid #cbd5e1",
             pl: 2,
             color: "#64748b",
+          },
+          "& .ProseMirror table": {
+            borderCollapse: "collapse",
+            tableLayout: "fixed",
+            width: "50%",
+            // margin: "1em 0",
+            overflow: "hidden",
+          },
+          "& .ProseMirror table td, & .ProseMirror table th": {
+            // minWidth: "1em",
+            border: "1px solid #cbd5e1",
+            padding: "8px",
+            verticalAlign: "top",
+            boxSizing: "border-box",
+            position: "relative",
+          },
+          "& .ProseMirror table th": {
+            fontWeight: "bold",
+            // backgroundColor: "#f1f5f9",
           },
         }}
       >

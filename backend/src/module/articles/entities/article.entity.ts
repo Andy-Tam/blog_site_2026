@@ -1,11 +1,23 @@
-import { BaseEntity, Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
+import {
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+import { BaseEntity } from '../../../library/base.entity.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Category } from '../../category/entities/category.entity.js';
 
-// export class Article {}
+export enum PublishStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+}
+
 @Entity('articles')
-export class Article extends BaseEntity{
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class Article extends BaseEntity {
   @Column()
   title: string;
 
@@ -15,16 +27,24 @@ export class Article extends BaseEntity{
   @Column({ unique: true })
   slug: string;
 
-  // 關鍵：允許為 null！如果是獨立文章，這欄就是 null
-//   @Column({ nullable: true })
-//   seriesId: number;
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'created_by', referencedColumnName: 'id' })
+  createdByUser: User;
 
-//   @ManyToOne(() => Series, (series) => series.articles, { nullable: true, onDelete: 'SET NULL' })
-//   series: Series;
+  @Column({
+    name: 'publish_status',
+    type: 'text',
+    default: PublishStatus.DRAFT,
+  })
+  publishStatus: PublishStatus;
 
-//   @Column({ nullable: true })
-//   chapterOrder: number;
+  @Column({ name: 'is_public', type: 'boolean', default: false })
+  isPublic: boolean;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ name: 'category_id', nullable: true })
+  categoryId: number;
+
+  @ManyToOne(() => Category, (cat) => cat.articles, { nullable: true })
+  @JoinColumn({ name: 'category_id' })
+  category: Category;
 }

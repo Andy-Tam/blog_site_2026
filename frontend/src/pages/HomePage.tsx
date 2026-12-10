@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import {
   Typography,
   Button,
@@ -7,94 +8,62 @@ import {
   Card,
   CardContent,
   CardActions,
-  Chip,
-  TextField,
   CircularProgress,
   Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
+  Pagination,
 } from "@mui/material";
 import axios from "axios";
-
+import { formatDate } from "../utils/datetime-utils";
+import { locale } from "../config/locale";
+import { fetchArticles } from "../service/articleService";
+import { useQuery } from "@tanstack/react-query";
+interface User {
+  id: number;
+  username: string;
+  displayName: string;
+}
 interface Article {
   id: number;
   title: string;
   slug: string;
   content: string;
   createdAt?: string;
+  updatedAt?: string;
+  createdByUser: User;
 }
+
+
 
 // 去除 HTML 標籤以供列表摘要預覽
 const stripHtml = (html: string) => html.replace(/<[^>]*>?/gm, "");
 
 export default function HomePage() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const [page, setPage] = useState<number>(1);
+  const limit = 5
 
-  const fetchArticles = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await axios.get<Article[]>(
-        "http://localhost:3000/articles",
-      );
-      setArticles(response.data.reverse());
-    } catch (err) {
-      setError("無法載入文章列表");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["articleList", page],
+    queryFn: () => fetchArticles({ currentPage: page, limit }),
+  });
 
-  useEffect(() => {
-    fetchArticles();
-  }, []);
-
-  const filteredArticles = articles.filter(
-    (article) =>
-      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      stripHtml(article.content)
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()),
-  );
 
   return (
     <Box>
       {/* Hero 區塊 */}
       <Box
         sx={{
-          bgcolor: "white",
           borderBottom: "1px solid #e2e8f0",
           py: 6,
           mb: 4,
         }}
       >
         <Container maxWidth="md">
-          <Typography
-            variant="h3"
-            gutterBottom
-            sx={{ color: "#0f172a", fontWeight: "bold" }}
-          >
-            Blog Post
+          <Typography variant="h4" gutterBottom>
+            {locale.home.title}
           </Typography>
-          <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 3 }}>
-            記錄日常思考與隨筆。
+          <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 1 }}>
+            {locale.home.subtitle}
           </Typography>
-
-          {/* <TextField
-            placeholder="搜尋文章標題或內容..."
-            variant="outlined"
-            size="small"
-            fullWidth
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            sx={{ maxWidth: 400, bgcolor: '#f8fafc' }}
-          /> */}
         </Container>
       </Box>
 
@@ -102,26 +71,24 @@ export default function HomePage() {
       <Container maxWidth="md" sx={{ pb: 8 }}>
         {error && (
           <Alert severity="error" sx={{ mb: 3 }}>
-            {error}
+            {error.message}
           </Alert>
         )}
 
-        {loading ? (
+        {isLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
             <CircularProgress />
           </Box>
-        ) : filteredArticles.length === 0 ? (
+        ) : data.data.length === 0 ? (
           <Box sx={{ textAlign: "center", py: 8, color: "text.secondary" }}>
             <Typography variant="h6" gutterBottom>
-              目前還沒有任何文章
+              {locale.home.noArticles}
             </Typography>
-            <Typography variant="body2">
-              點擊右上角「+ 撰寫文章」進入編輯頁面發布第一篇貼文！
-            </Typography>
+            <Typography variant="body2">{locale.home.noArticlesTip}</Typography>
           </Box>
         ) : (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            {filteredArticles.map((article) => (
+            {data.data.map((article) => (
               <Card
                 key={article.id}
                 variant="outlined"
@@ -132,31 +99,36 @@ export default function HomePage() {
                 }}
               >
                 <CardContent>
-                  <Box
+                  <Typography
+                    variant="h5"
+                    component={RouterLink}
+                    to={`/articles/${article.slug}`}
                     sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
+                      fontWeight: "bold",
+                      textDecoration: "none",
+                      color: "inherit",
+                      "&:hover": { color: "primary.main" },
+                      display: "block",
                       mb: 1,
                     }}
                   >
-                    <Chip
-                      label={`/${article.slug}`}
-                      size="small"
-                      sx={{
-                        fontFamily: "monospace",
-                        fontSize: "0.75rem",
-                        bgcolor: "#f1f5f9",
-                      }}
-                    />
-                  </Box>
-
-                  <Typography
-                    variant="h5"
-                    sx={{ fontWeight: "bold" }}
-                    gutterBottom
-                  >
                     {article.title}
+                  </Typography>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      color: "inherit",
+                      mb: 4,
+                    }}
+                  >
+                    {locale.article.updatedAt}
+                    {article.createdByUser && (
+                      <>{article.createdByUser?.displayName}@</>
+                    )}
+
+                    {article.updatedAt && (
+                      <>{formatDate(new Date(article.updatedAt))}</>
+                    )}
                   </Typography>
 
                   <Typography
@@ -176,64 +148,29 @@ export default function HomePage() {
                 <CardActions sx={{ px: 2, pb: 2 }}>
                   <Button
                     size="small"
-                    onClick={() => setSelectedArticle(article)}
+                    component={RouterLink}
+                    to={`/articles/${article.slug}`}
                   >
-                    閱讀全文 →
+                    {locale.home.readMore}
                   </Button>
                 </CardActions>
               </Card>
             ))}
           </Box>
         )}
-      </Container>
 
-      {/* 閱讀全文視窗（渲染 Rich Text HTML） */}
-      <Dialog
-        open={Boolean(selectedArticle)}
-        onClose={() => setSelectedArticle(null)}
-        fullWidth
-        maxWidth="md"
-      >
-        {selectedArticle && (
-          <>
-            <DialogTitle sx={{ pb: 1 }}>
-              <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-                {selectedArticle.title}
-              </Typography>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ fontFamily: "monospace" }}
-              >
-                /{selectedArticle.slug}
-              </Typography>
-            </DialogTitle>
-            <DialogContent dividers>
-              <Box
-                sx={{
-                  lineHeight: 1.8,
-                  "& pre": {
-                    bgcolor: "#1e293b",
-                    color: "#f8fafc",
-                    p: 2,
-                    borderRadius: 1,
-                    overflowX: "auto",
-                  },
-                  "& blockquote": {
-                    borderLeft: "4px solid #cbd5e1",
-                    pl: 2,
-                    color: "#64748b",
-                  },
-                }}
-                dangerouslySetInnerHTML={{ __html: selectedArticle.content }}
-              />
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setSelectedArticle(null)}>關閉</Button>
-            </DialogActions>
-          </>
+        {/* Paginate Component */}
+        {!isLoading && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+            <Pagination
+              count={data.totalPages}
+              page={data.page}
+              onChange={(_e, val) => setPage(val)}
+              color="primary"
+            />
+          </Box>
         )}
-      </Dialog>
+      </Container>
     </Box>
   );
 }

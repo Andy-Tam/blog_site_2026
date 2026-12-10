@@ -1,0 +1,56 @@
+import { Injectable, Req, UnauthorizedException } from '@nestjs/common';
+// import { UserService } from '../users/users.service.js';
+import { JwtService } from '@nestjs/jwt';
+// import { User } from '../users/entities/user.entity.js';
+import { IsString, MaxLength, MinLength } from 'class-validator';
+import * as bcrypt from 'bcrypt';
+// import { RegisterDto } from './dto/RegisteUserDto.js';
+import env from '../../library/env.js';
+import { UserService } from '../users/user.service.js';
+import { User } from '../users/entities/user.entity.js';
+import { RegisterDto } from './dto/RegisteUserDto.js';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly usersService: UserService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async login(dto: { username: string; password: string }) {
+    const user = await this.usersService.findOne({
+      where: { username: dto.username },
+    });
+    if (!user) {
+      throw new UnauthorizedException('帳號或密碼錯誤');
+    }
+    const correctPassword = await bcrypt.compare(dto.password, user?.password);
+    if (!correctPassword)
+      throw new UnauthorizedException('incorrect username or password');
+    const response: Partial<User> = {
+      id: user.id,
+      username: user.username,
+      displayName: user.displayName,
+    };
+    const accessToken = this.jwtService.sign(response);
+
+    return { status: 'success', accessToken, user: response };
+  }
+
+  async register(req: any, dto: RegisterDto) {
+    const normalisedUsername = dto.username.trim().toLowerCase();
+    const existing = await this.usersService.findOne({
+      where: {
+        username: normalisedUsername,
+      },
+    });
+    if (existing) {
+      throw new UnauthorizedException('使用者名稱已存在');
+    }
+    const passwordHash = await bcrypt.hash(
+      dto.password,
+      +env.USER_PASSWORD_HASH_ROUND,
+    );
+    return this.usersService.create(req, { ...dto, password: passwordHash });
+  }
+}

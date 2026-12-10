@@ -7,10 +7,13 @@ import env from './library/env.js';
 import { DatabaseType } from 'typeorm';
 import { ArticlesModule } from './module/articles/articles.module.js';
 import { Article } from './module/articles/entities/article.entity.js';
+import { AuthModule } from './module/auth/auth.module.js';
+import { User } from './module/users/entities/user.entity.js';
+import { Category } from './module/category/entities/category.entity.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
-const entities = [Article]
+const entities = [Article, User, Category]
 
 @Module({
   imports: [
@@ -35,7 +38,7 @@ const entities = [Article]
       synchronize: true,
     }),
 
-    ArticlesModule,
+    ArticlesModule,AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],
