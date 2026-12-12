@@ -119,7 +119,7 @@ export const locale = {
   footer: {
     tagline: "技術文章 · 學習筆記 · 生活隨筆",
     privacy: "隱私權政策 (Privacy Policy)",
-    about: "關於我們 (About)",
-    contact: "聯絡我們 (Contact)",
+    about: "關於 (About)",
+    contact: "聯絡我 (Contact)",
   },
 };

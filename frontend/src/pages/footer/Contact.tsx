@@ -1,4 +1,4 @@
-import { Container, Paper, Typography, Button, Box } from "@mui/material";
+import { Container, Paper, Typography, Button, Box, Link } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { locale } from "../../config/locale";
 
@@ -17,7 +17,17 @@ export default function Contact() {
           variant="body1"
           sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}
         >
-          如果您有任何建議、合作邀約或問題，歡迎隨時與我們聯繫。(Email: andytamself@gmail.com)
+          如果你有任何建議、合作邀約或問題，歡迎電郵聯絡我：
+          <Link href="mailto:andytamself@gmail.com">andytamself@gmail.com</Link>
+          。網站功能問題或錯誤回報，也可以到我的{" "}
+          <Link
+            href="https://github.com/Andy-Tam"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </Link>{" "}
+          留言。
         </Typography>
         <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
           可以聯絡的事
@@ -29,18 +39,22 @@ export default function Contact() {
           <li>對文章內容的建議、更正或補充</li>
           <li>技術交流與合作邀約</li>
           <li>網站功能建議或錯誤回報</li>
+          <li>私隱相關查詢（見隱私權政策）</li>
         </Box>
         <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-          聯絡方式
+          回覆時間
         </Typography>
 
         <Typography
           variant="body1"
           sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}
         >
-          一般會在數天內回覆。請勿透過本網站傳送敏感個人資料。
+          這是個人部落格，我會盡量回覆，一般需要數天時間，未必能即時處理。請勿在電郵中傳送密碼或其他敏感個人資料。
         </Typography>
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+          <Button variant="contained" href="mailto:andytamself@gmail.com">
+            電郵聯絡
+          </Button>
           <Button variant="outlined" component={RouterLink} to="/">
             {locale.nav.backHome}
           </Button>

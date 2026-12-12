@@ -17,118 +17,105 @@ export default function PrivacyPolicy() {
             "& h2": { color: "text.primary", fontSize: "1.25rem", mt: 4, mb: 1.5 },
             "& p": { my: 1.5 },
             "& ul": { pl: 3 },
+            "& a": { color: "primary.main" },
           }}
         >
-          <p>最後更新：2026 年 12 月 10 日</p>
+          <p>最後更新：2026 年 12 月 12 日</p>
           <p>
-            ANTRATA（「本站」）尊重你的私隱，並致力保護你的個人資料。本隱私權政策說明當你瀏覽本站時，
-            我們會收集哪些資料、如何使用、披露及保障這些資料。
+            ANTRATA（「本站」）是 Andy Tam 的個人部落格。本頁說明當你瀏覽本站或使用帳戶功能時，
+            本站會收集哪些資料、如何使用，以及你可以如何處理自己的資料。
           </p>
 
-          <h2>1. Information We Collect</h2>
-          <p>We may collect the following types of information:</p>
+          <h2>1. 我們收集的資料</h2>
           <ul>
             <li>
-              <strong>Account Information:</strong> username and display name
-              you provide when you register an account, so we can identify you
-              as the author of your articles.
+              <strong>帳戶資料：</strong>註冊時提供的用戶名稱（username）與顯示名稱（display
+              name）。密碼只會以雜湊（hash）形式儲存，本站不會儲存你的明文密碼。本站帳戶不要求提供電郵地址。
             </li>
             <li>
-              <strong>Content You Provide:</strong> article titles, content,
-              categories and tags you create or edit on this site.
+              <strong>你發表的內容：</strong>文章的標題、內容、網址別名（slug）、分類、標籤、
+              發布狀態與公開設定，以及建立和更新時間。
             </li>
             <li>
-              <strong>Usage &amp; Device Data:</strong> IP address, browser
-              type, operating system, pages visited, and time spent on our site,
-              collected automatically via cookies and analytics tools.
+              <strong>聯絡資料：</strong>如果你以電郵聯絡我，我會收到你的電郵地址與信件內容，
+              只會用於回覆你的查詢。
+            </li>
+            <li>
+              <strong>伺服器紀錄：</strong>主機與後端服務在運作時可能會產生一般伺服器紀錄
+              （例如請求時間、IP 位址與錯誤訊息），用於維護網站與排查問題。
             </li>
           </ul>
-          <p>
-            We do not collect payment information: this site does not sell
-            products or process payments.
-          </p>
+          <p>本站不售賣產品、不處理付款，因此不會收集付款資料。</p>
 
-          <h2>2. How We Use Your Information</h2>
-          <p>We use the information we collect to:</p>
+          <h2>2. 資料的用途</h2>
           <ul>
-            <li>Provide, operate, and maintain our services.</li>
-            <li>Display your articles and attribute them to your account.</li>
-            <li>Improve website performance and user experience.</li>
-            <li>Communicate updates and customer support where needed.</li>
-            <li>Detect and prevent fraud or security issues.</li>
+            <li>提供帳戶登入、撰寫與管理文章等功能；</li>
+            <li>在本站顯示文章，並標示作者的顯示名稱；</li>
+            <li>提供按標題、分類與標籤搜尋文章的功能；</li>
+            <li>維護網站安全、排查錯誤與改善使用體驗。</li>
           </ul>
 
-          <h2>3. Cookies and Tracking Technologies</h2>
+          <h2>3. 瀏覽器儲存（localStorage）</h2>
           <p>
-            We use cookies and similar tracking technologies to track activity
-            on our service and hold certain information, including keeping you
-            signed in. Your login token is stored in your browser&apos;s local
-            storage. You can instruct your browser to refuse all cookies or
-            indicate when a cookie is being sent, although doing so may prevent
-            you from signing in.
-          </p>
-
-          <h2>4. Sharing Your Information</h2>
-          <p>
-            We do not sell your personal information. We may share your data
-            with:
+            本站本身不使用 cookies，也不載入廣告或第三方流量分析（analytics）追蹤工具。
+            為了讓你保持登入狀態與記住偏好，本站會在你的瀏覽器 localStorage 儲存：
           </p>
           <ul>
-            <li>
-              <strong>Service Providers:</strong> third-party vendors (such as
-              hosting providers and analytics tools) that help us run this site
-              and agree to keep your data secure.
-            </li>
-            <li>
-              <strong>Legal Requirements:</strong> authorities when required by
-              law or to protect our legal rights and user safety.
-            </li>
+            <li>登入憑證（access token）與基本帳戶資料（用戶編號、用戶名稱、顯示名稱）；</li>
+            <li>你選擇的深色／淺色主題偏好。</li>
           </ul>
           <p>
-            Articles you publish as public are visible to anyone who visits
-            this site, together with your display name.
+            這些資料只儲存在你的裝置上；登出會移除登入憑證與帳戶資料，你也可以隨時在瀏覽器設定中清除本站的網站資料。
           </p>
 
-          <h2>5. Data Retention and Security</h2>
+          <h2>4. 公開內容與資料分享</h2>
           <p>
-            We retain your personal data only as long as necessary to fulfill
-            the purposes outlined in this policy. Account data is kept while
-            your account exists; articles you delete are soft-deleted and no
-            longer shown publicly. We use reasonable administrative, technical,
-            and physical security measures to protect your information, though
-            no online transmission is 100% secure.
+            本站不會出售你的個人資料。已發布並設為公開的文章會出現在公開文章列表，
+            任何訪客都可以閱讀，並會顯示作者的顯示名稱；請不要在文章中寫入你不希望公開的資料。
+          </p>
+          <p>
+            本站運作所需的服務供應商（例如網站主機與資料庫服務，以及如有啟用的錯誤／效能監測服務）
+            可能會在提供服務的過程中處理上述資料。如法律要求，或為保障本站與用戶的安全，
+            本站亦可能需要向有關當局披露資料。
           </p>
 
-          <h2>6. Your Privacy Rights</h2>
+          <h2>5. 資料保留與刪除</h2>
           <p>
-            Depending on your location (such as under GDPR or other applicable
-            privacy laws), you may have the right to:
-          </p>
-          <ul>
-            <li>
-              Access, update, or delete the personal information we hold about
-              you.
-            </li>
-            <li>
-              Withdraw consent or opt out of communications at any time.
-            </li>
-            <li>Request a copy of your data in a portable format.</li>
-          </ul>
-          <p>To exercise these rights, contact us using the details on the Contact page.</p>
-
-          <h2>7. Children&apos;s Privacy</h2>
-          <p>
-            Our services are not intended for individuals under the age of 13,
-            and we do not knowingly collect personal data from children. If you
-            believe a child has provided us with personal data, please contact
-            us so we can remove it.
+            帳戶資料會在帳戶存在期間保留。你可以隨時編輯自己的文章；刪除文章後，
+            文章會被標記為已刪除並不再公開顯示，但紀錄可能仍保留在資料庫中。
+            本站目前未提供自助刪除帳戶功能；如需刪除帳戶或你的個人資料，
+            請透過聯絡頁電郵提出，我會在合理時間內處理。
           </p>
 
-          <h2>8. Changes to This Policy</h2>
+          <h2>6. 資料安全</h2>
           <p>
-            We may update this Privacy Policy from time to time. Any changes
-            will be posted on this page, and the &quot;last updated&quot; date
-            above will be revised.
+            本站採取合理的技術措施保護資料，包括以雜湊形式儲存密碼。
+            不過，任何網絡傳輸與儲存都無法保證百分百安全，請使用獨一無二的密碼，
+            並妥善保管你的登入憑證。
+          </p>
+
+          <h2>7. 你的權利</h2>
+          <p>
+            你可以要求查閱、更正或刪除本站持有關於你的個人資料。
+            如需提出要求，請透過聯絡頁電郵聯絡我；為保障帳戶安全，
+            我可能需要先核實你的身分。
+          </p>
+
+          <h2>8. 兒童私隱</h2>
+          <p>
+            本站並非以 13 歲以下兒童為對象，也不會明知而收集兒童的個人資料。
+            如你認為兒童曾向本站提供個人資料，請聯絡我，我會將其移除。
+          </p>
+
+          <h2>9. 政策變更</h2>
+          <p>
+            本政策可能會不時更新。任何變更都會刊登在本頁，並修訂上方的「最後更新」日期。
+          </p>
+
+          <h2>10. 聯絡</h2>
+          <p>
+            如對本政策或你的個人資料有任何疑問，請透過
+            <RouterLink to="/contact">聯絡頁</RouterLink>電郵聯絡我。
           </p>
         </Box>
         <Button variant="outlined" component={RouterLink} to="/">
