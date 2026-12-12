@@ -11,6 +11,7 @@ import {
   Chip,
   Divider,
   Skeleton,
+  Typography,
 } from "@mui/material";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -117,7 +118,6 @@ export default function ArticleDetail() {
     <PageLayout
       title={article.title}
       titleSize="large"
-      subtitle={articleMeta || undefined}
       paper
       component="article"
       contentSx={{ p: { xs: 3, sm: 5 } }}
@@ -170,30 +170,51 @@ export default function ArticleDetail() {
           </>
         ) : undefined
       }
-      headerExtra={
-        (article.category || (article.tags ?? []).length > 0) && (
-          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
-            {article.category && (
-              <Chip label={article.category.name} color="primary" size="small" />
-            )}
-            {(article.tags ?? []).map((tag) => (
-              <Chip
-                key={tag.id}
-                label={`#${tag.name}`}
-                size="small"
-                variant="outlined"
-              />
-            ))}
-          </Box>
-        )
-      }
     >
       {deleteError && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {deleteError}
         </Alert>
       )}
-      <Divider sx={{ mb: 4 }} />
+      {/* 作者 / 分類標籤：放喺 Content Box 入面，內文上方 */}
+      {(articleMeta ||
+        article.category ||
+        (article.tags ?? []).length > 0) && (
+        <Box sx={{ mb: 4 }}>
+          {articleMeta && (
+            <Typography
+              variant="subtitle1"
+              color="text.secondary"
+              sx={{ lineHeight: 1.8 }}
+            >
+              {articleMeta}
+            </Typography>
+          )}
+          {(article.category || (article.tags ?? []).length > 0) && (
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+                flexWrap: "wrap",
+                mt: articleMeta ? 2 : 0,
+              }}
+            >
+              {article.category && (
+                <Chip label={article.category.name} color="primary" size="small" />
+              )}
+              {(article.tags ?? []).map((tag) => (
+                <Chip
+                  key={tag.id}
+                  label={`#${tag.name}`}
+                  size="small"
+                  variant="outlined"
+                />
+              ))}
+            </Box>
+          )}
+          <Divider sx={{ mt: 3 }} />
+        </Box>
+      )}
 
       {/* 文章內文：閱讀排版 */}
       <Box
