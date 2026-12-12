@@ -88,22 +88,22 @@ export default function ArticleDetail() {
   if (loading) {
     return (
       <Container
-        maxWidth="md"
-        sx={{ py: 6 }}
+        maxWidth={false}
+        sx={{ py: 6, maxWidth: 760 }}
         aria-busy="true"
         aria-label="載入文章中"
       >
         <Skeleton variant="text" width="25%" />
         <Skeleton variant="text" width="85%" height={56} />
         <Skeleton variant="text" width="40%" />
-        <Skeleton variant="rectangular" height={320} sx={{ mt: 4, borderRadius: 3 }} />
+        <Skeleton variant="rectangular" height={320} sx={{ mt: 4, borderRadius: 2 }} />
       </Container>
     );
   }
 
   if (error || !article) {
     return (
-      <Container maxWidth="md" sx={{ py: 8 }}>
+      <Container maxWidth={false} sx={{ py: 8, maxWidth: 760 }}>
         <Alert severity="error" sx={{ mb: 3 }}>
           {error || locale.article.notFound}
         </Alert>
@@ -118,9 +118,10 @@ export default function ArticleDetail() {
     <PageLayout
       title={article.title}
       titleSize="large"
-      paper
+      maxWidth={760}
+      hideAccent
+      headerMb={{ xs: 2, sm: 3 }}
       component="article"
-      contentSx={{ p: { xs: 3, sm: 5 } }}
       topAction={
         <Button variant="text" color="inherit" onClick={() => navigate("/")}>
           {locale.nav.backToListArrow}
@@ -176,7 +177,7 @@ export default function ArticleDetail() {
           {deleteError}
         </Alert>
       )}
-      {/* 作者 / 分類標籤：放喺 Content Box 入面，內文上方 */}
+      {/* 作者 / 分類標籤：標題下方、內文上方，冇 box 包住 */}
       {(articleMeta ||
         article.category ||
         (article.tags ?? []).length > 0) && (
