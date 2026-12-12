@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import {
   Box,
   Card,
@@ -28,6 +28,8 @@ interface ArticleCardProps {
   article: ArticleCardData;
   /** Extra actions rendered on the right of the card footer (e.g. Edit). */
   actions?: ReactNode;
+  /** Actions pinned to the card's top-right corner (e.g. 3-dot menu). */
+  topRightActions?: ReactNode;
   /** When provided, the category chip becomes a filter button. */
   onCategoryClick?: (categoryId: number) => void;
   /** When provided, tag chips become filter buttons. */
@@ -37,6 +39,7 @@ interface ArticleCardProps {
 export default function ArticleCard({
   article,
   actions,
+  topRightActions,
   onCategoryClick,
   onTagClick,
 }: ArticleCardProps) {
@@ -44,6 +47,10 @@ export default function ArticleCard({
   const author =
     article.createdByUser?.displayName ?? article.createdByUser?.username;
   const excerpt = getExcerpt(article.content);
+  const location = useLocation();
+  // Remember which list (incl. filters) the reader came from, so the
+  // article page's back button can return there.
+  const from = `${location.pathname}${location.search}`;
 
   return (
     <Card
@@ -68,6 +75,18 @@ export default function ArticleCard({
         },
       }}
     >
+      {topRightActions && (
+        <Box
+          sx={{
+            position: "absolute",
+            top: 8,
+            right: 8,
+            zIndex: 2,
+          }}
+        >
+          {topRightActions}
+        </Box>
+      )}
       <CardContent
         sx={{
           p: { xs: 2.5, sm: 3.5 },
@@ -82,6 +101,7 @@ export default function ArticleCard({
             alignItems: "center",
             gap: 1,
             mb: 1.5,
+            pr: topRightActions ? 5 : 0,
             color: "text.secondary",
           }}
         >
@@ -109,11 +129,12 @@ export default function ArticleCard({
         <Typography
           variant="h5"
           component="h2"
-          sx={{ mb: 1.5, overflowWrap: "anywhere" }}
+          sx={{ mb: 1.5, pr: topRightActions ? 5 : 0, overflowWrap: "anywhere" }}
         >
           <Box
             component={RouterLink}
             to={`/articles/${article.slug}`}
+            state={{ from }}
             aria-label={`${locale.home.readArticle}：${article.title}`}
             sx={{
               color: "inherit",

@@ -16,6 +16,8 @@ export const locale = {
     about: "關於",
     accountMenu: "帳戶選單",
     backToListArrow: "← 返回文章列表",
+    back: "← 返回",
+    backToMyArticles: "返回我的文章",
     cancel: "取消",
     close: "關閉",
     login: "登入",

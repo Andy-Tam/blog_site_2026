@@ -10,12 +10,32 @@ import {
   Skeleton,
 } from "@mui/material";
 import { locale } from "../config/locale";
-import { useQuery } from "@tanstack/react-query";
-import { fetchMyArticles } from "../service/articleService";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { deleteArticle, fetchMyArticles } from "../service/articleService";
 import ArticleCard from "../components/ArticleCard";
+import ArticleActionsMenu from "../components/ArticleActionsMenu";
 
 export default function MyArticles() {
   const [page, setPage] = useState<number>(1);
+  const [deleteError, setDeleteError] = useState("");
+  const queryClient = useQueryClient();
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => deleteArticle(id),
+    onError: () => setDeleteError(locale.article.deleteError),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["articles"] });
+      queryClient.invalidateQueries({ queryKey: ["articleList"] });
+      queryClient.invalidateQueries({ queryKey: ["my-articles"] });
+    },
+  });
+
+  const handleDelete = (id: number) => {
+    if (window.confirm(locale.article.deleteConfirm)) {
+      setDeleteError("");
+      deleteMutation.mutate(id);
+    }
+  };
 
   const {
     data: articles,
@@ -53,6 +73,12 @@ export default function MyArticles() {
           {locale.nav.createArticle}
         </Button>
       </Box>
+
+      {deleteError && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {deleteError}
+        </Alert>
+      )}
 
       {error ? (
         <Alert
@@ -103,15 +129,12 @@ export default function MyArticles() {
             <ArticleCard
               key={article.id}
               article={article}
-              actions={
-                <Button
-                  size="small"
-                  variant="outlined"
-                  component={RouterLink}
-                  to={`/articles/${article.slug}/edit`}
-                >
-                  {locale.article.edit}
-                </Button>
+              topRightActions={
+                <ArticleActionsMenu
+                  editTo={`/articles/${article.slug}/edit`}
+                  editState={{ from: "/articles/my" }}
+                  onDelete={() => handleDelete(article.id)}
+                />
               }
             />
           ))}
