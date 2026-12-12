@@ -8,7 +8,7 @@ export default function About() {
       <Paper elevation={0} variant="outlined" sx={{ p: { xs: 3, sm: 4 }, borderRadius: 3 }}>
         <Typography variant="h4" component="h1" sx={{ mb: 3 }}>{locale.footer.about}</Typography>
         <Typography variant="body1" sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}>
-          歡迎來到 ANTRATA。這是 Andy Tam 的個人部落格，一個「寫低所學，記下生活」的地方。
+          歡迎來到 ANTRATA，一個「寫低所學，記下生活」的個人部落格。
         </Typography>
         <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
           關於這個部落格

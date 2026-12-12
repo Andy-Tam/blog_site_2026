@@ -19,15 +19,7 @@ export default function Contact() {
         >
           如果你有任何建議、合作邀約或問題，歡迎電郵聯絡我：
           <Link href="mailto:andytamself@gmail.com">andytamself@gmail.com</Link>
-          。網站功能問題或錯誤回報，也可以到我的{" "}
-          <Link
-            href="https://github.com/Andy-Tam"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </Link>{" "}
-          留言。
+          。網站功能問題或錯誤回報，也可以經電郵告訴我。
         </Typography>
         <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
           可以聯絡的事

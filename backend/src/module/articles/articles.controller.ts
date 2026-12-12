@@ -14,6 +14,7 @@ import { ArticlesService } from './articles.service.js';
 import { CreateArticleDto } from './dto/create-article.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
+import { OptionalJwtAuthGuard } from '../../auth/optional-jwt-auth.guard.js';
 import { FindOptionsWhere, ILike } from 'typeorm';
 import { Article, PublishStatus } from './entities/article.entity.js';
 
@@ -88,13 +89,16 @@ export class ArticlesController {
       loadEagerRelations: false,
     });
   }
+  // Optional auth: anonymous readers can view published public articles,
+  // while the author (when logged in) can also preview drafts / private
+  // articles. Visibility is enforced in the service (404 for others).
+  @UseGuards(OptionalJwtAuthGuard)
   @Get(':slug')
-  findOne(@Param('slug') slug: string) {
-    return this.articlesService.findOne({
-      select: { createdByUser: { id: true, displayName: true } },
-      relations: { createdByUser: true, category: true, tags: true },
-      where: { slug },
-    });
+  findOne(
+    @Param('slug') slug: string,
+    @Req() req: { user?: { id: number; username: string } },
+  ) {
+    return this.articlesService.findOneBySlugForViewer(slug, req.user?.id);
   }
 
   @UseGuards(JwtAuthGuard)

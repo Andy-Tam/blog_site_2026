@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateArticleDto } from './dto/create-article.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
-import { Article } from './entities/article.entity.js';
+import { Article, PublishStatus } from './entities/article.entity.js';
 import { Tag } from '../tags/entities/tag.entity.js';
 import { DataSource, In } from 'typeorm';
 import { BaseService } from '../base/base.service.js';
@@ -30,6 +30,38 @@ export class ArticlesService extends BaseService<Article> {
       where: { id },
       relations: { createdByUser: true, category: true, tags: true },
     });
+  }
+
+  /**
+   * Fetch one article by slug, enforcing visibility:
+   * - published + public articles are readable by anyone;
+   * - drafts and non-public articles are only readable by their author;
+   * - everyone else (anonymous or another user) gets a 404, so the
+   *   existence of an unpublished article is not leaked.
+   * Soft-deleted articles are excluded by BaseService.findOne.
+   */
+  async findOneBySlugForViewer(slug: string, viewerId?: number) {
+    const article = await this.findOne({
+      select: { createdByUser: { id: true, displayName: true } },
+      relations: { createdByUser: true, category: true, tags: true },
+      where: { slug },
+    });
+
+    if (!article) {
+      throw new NotFoundException('Article not found');
+    }
+
+    const isPubliclyVisible =
+      article.isPublic &&
+      article.publishStatus === PublishStatus.PUBLISHED;
+    const isAuthor =
+      viewerId !== undefined && article.createdBy === viewerId;
+
+    if (!isPubliclyVisible && !isAuthor) {
+      throw new NotFoundException('Article not found');
+    }
+
+    return article;
   }
 
   async createArticle(
