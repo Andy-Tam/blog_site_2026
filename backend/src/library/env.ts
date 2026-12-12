@@ -12,4 +12,6 @@ export default {
 
   JWT_SECRET: process.env['JWT_SECRET'] ?? '',
   USER_PASSWORD_HASH_ROUND: process.env['USER_PASSWORD_HASH_ROUND'] ?? 10,
+
+  CORS_WHITELIST: process.env['CORS_WHITELIST']
 };

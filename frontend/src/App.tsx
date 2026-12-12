@@ -1,5 +1,10 @@
-import { useState } from "react";
-import { BrowserRouter, Link as RouterLink, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  BrowserRouter,
+  Link as RouterLink,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import {
   AppBar,
   Toolbar,
@@ -15,8 +20,11 @@ import { ThemeProvider, alpha } from "@mui/material/styles";
 import Router from "./config/routes";
 import { locale } from "./config/locale";
 import { useAppDispatch, useAppSelector } from "./store/hook";
-import { logout } from "./store/authSlice";
+import { logout, setCredentials } from "./store/authSlice";
 import { useCustomTheme } from "./hooks/useTheme";
+import { useCurrentUser } from "./hooks/useCurrentUser";
+import { useMutation } from "@tanstack/react-query";
+import { logoutUser } from "./service/authService";
 
 const footerLinks = [
   { to: "/about", label: locale.footer.about },
@@ -65,8 +73,15 @@ function NavButtons() {
 }
 
 export default function App() {
-  const { user: loginUser } = useAppSelector((state: any) => state.auth);
+  const user = useCurrentUser();
   const dispatch = useAppDispatch();
+  // const navigate = useNavigate();
+
+  useEffect(() => {
+    dispatch(setCredentials(user));
+  }, [user]);
+
+  const { user: loginUser } = useAppSelector((state: any) => state.auth);
 
   const { theme, IconButtonComponent } = useCustomTheme();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -78,9 +93,17 @@ export default function App() {
   const handleMenuClose = () => {
     setAnchorEl(null);
   };
+  const mutation = useMutation({
+    mutationFn: logoutUser,
+    onSuccess: (d) => {
+      dispatch(logout());
+
+      // navigate("/");
+    },
+  });
 
   const handleLogout = () => {
-    dispatch(logout());
+    mutation.mutate();
     handleMenuClose();
   };
 
@@ -114,9 +137,7 @@ export default function App() {
                 disableGutters
                 sx={{ justifyContent: "space-between", gap: 2 }}
               >
-                <Box
-                  sx={{ display: "flex", alignItems: "center", gap: 3 }}
-                >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
                   <Typography
                     variant="h6"
                     component={RouterLink}
@@ -271,11 +292,7 @@ export default function App() {
                   ))}
                 </Box>
               </Box>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mt: 4 }}
-              >
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 4 }}>
                 © {new Date().getFullYear()} {locale.brand}. All rights
                 reserved.
               </Typography>
