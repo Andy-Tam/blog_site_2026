@@ -15,6 +15,10 @@ import { User } from '../users/entities/user.entity.js';
 import { RegisterDto } from './dto/RegisteUserDto.js';
 import { HttpAdapterHost } from '@nestjs/core';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
+import {
+  ACCESS_TOKEN_COOKIE_NAME,
+  AUTH_COOKIE_MAX_AGE_MS,
+} from './auth.constants.js';
 
 @Controller('auth')
 export class AuthController {
@@ -29,18 +33,16 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const { status, accessToken, user } = await this.authService.login(dto);
-    const isProd = process.env['NODE_ENV'] === 'production';
 
     this.httpAdapterHost.httpAdapter.setCookie(
       res,
-      'access_token',
+      ACCESS_TOKEN_COOKIE_NAME,
       accessToken,
       {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: isProd,
-        path: '/',
-        maxAge: 60 * 60,
+        ...this.authCookieOptions(),
+        // Express cookie maxAge is in milliseconds (unlike JWT expiresIn,
+        // which is in seconds) — both derive from AUTH_SESSION_TTL_SECONDS.
+        maxAge: AUTH_COOKIE_MAX_AGE_MS,
       },
     );
 
@@ -64,13 +66,23 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
-    this.httpAdapterHost.httpAdapter.clearCookie(res, 'access_token', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-    });
+    // clearCookie must use the same attributes the cookie was set with
+    // (path / sameSite / secure / httpOnly) or the browser keeps it.
+    this.httpAdapterHost.httpAdapter.clearCookie(
+      res,
+      ACCESS_TOKEN_COOKIE_NAME,
+      this.authCookieOptions(),
+    );
 
     return { message: 'Logged out' };
+  }
+
+  private authCookieOptions() {
+    return {
+      httpOnly: true,
+      sameSite: 'lax' as const,
+      secure: process.env['NODE_ENV'] === 'production',
+      path: '/',
+    };
   }
 }

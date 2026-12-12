@@ -66,7 +66,10 @@ export default function PrivacyPolicy() {
           <li>
             在正式（production）環境會加上 Secure 屬性，只會經 HTTPS 傳送；
           </li>
-          <li>它設有到期時間，到期後登入狀態會結束，你需要重新登入。</li>
+          <li>
+            它設有約一小時的到期時間（登入憑證本身亦會同時到期），
+            到期後登入狀態會結束，你需要重新登入。
+          </li>
         </ul>
         <p>
           登出時，本站會清除這個登入 cookie。如果你封鎖或刪除 cookies，
