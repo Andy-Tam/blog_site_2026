@@ -1,6 +1,7 @@
 import { createTheme, IconButton } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { locale } from "../config/locale";
+import { env } from "../config/env";
 
 type Theme = "light" | "dark";
 
@@ -19,7 +20,7 @@ export const useCustomTheme = () => {
   const [mode, setMode] = useState<Theme>("dark");
 
   useEffect(() => {
-    const saved = localStorage.getItem("pageTheme");
+    const saved = localStorage.getItem(env.VITE_LOCAL_STORAGE_PAGE_THEME_KEY);
     if (saved === "light" || saved === "dark") {
       setMode(saved);
     } else if (

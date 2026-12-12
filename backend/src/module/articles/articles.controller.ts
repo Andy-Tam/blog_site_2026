@@ -79,6 +79,7 @@ export class ArticlesController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
+    console.log("req: ", req)
     return this.articlesService.paginate({
       // select: { createdByUser: { id: true, displayName: true } },
       where: { createdBy: req.user.id },

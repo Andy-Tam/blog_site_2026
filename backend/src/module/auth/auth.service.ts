@@ -19,7 +19,8 @@ export class AuthService {
 
   async login(dto: { username: string; password: string }) {
     const user = await this.usersService.findOne({
-      where: { username: dto.username },
+      select: { id:true, username: true, password: true, displayName: true },
+      where: { username: dto.username.toLowerCase() },
     });
     if (!user) {
       throw new UnauthorizedException('帳號或密碼錯誤');
@@ -67,4 +68,3 @@ export class AuthService {
     };
   }
 }
-

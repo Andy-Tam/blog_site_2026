@@ -1,7 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { env } from "../config/env";
 
-const TOKEN_KEY = "access_token";
-const USER_KEY = "auth_user";
+const TOKEN_KEY = env.VITE_LOCAL_STORAGE_ACCESS_TOKEN_KEY;
+const USER_KEY = env.VITE_LOCAL_STORAGE_USER_KEY;
 
 const loadToken = () => localStorage.getItem(TOKEN_KEY) ?? null;
 const loadUser = () => {

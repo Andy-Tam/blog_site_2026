@@ -1,7 +1,6 @@
 import { api } from "./apiService";
 import type { Tag } from "./tagService";
 
-const API_BASE = "http://localhost:3000";
 
 export interface Article {
   id: number;
@@ -59,23 +58,23 @@ export async function fetchArticles({
   if (categoryId) params.set("categoryId", String(categoryId));
   if (tagId) params.set("tagId", String(tagId));
   const response = await api.get<PaginatedResponse>(
-    `${API_BASE}/articles?${params.toString()}`,
+    `/articles?${params.toString()}`,
   );
   return response.data;
 }
 
 export async function fetchMyArticles(): Promise<PaginatedResponse> {
-  const response = await api.get<PaginatedResponse>(`${API_BASE}/articles/my`);
+  const response = await api.get<PaginatedResponse>(`/articles/my`);
   return response.data;
 }
 
 export async function fetchArticleBySlug(slug: string): Promise<Article> {
-  const response = await api.get<Article>(`${API_BASE}/articles/${slug}`);
+  const response = await api.get<Article>(`/articles/${slug}`);
   return response.data;
 }
 
 export async function createArticle(data: ArticleFormData): Promise<Article> {
-  const response = await api.post<Article>(`${API_BASE}/articles`, data);
+  const response = await api.post<Article>(`/articles`, data);
   return response.data;
 }
 
@@ -83,10 +82,10 @@ export async function updateArticle(
   id: number,
   data: ArticleFormData,
 ): Promise<Article> {
-  const response = await api.patch<Article>(`${API_BASE}/articles/${id}`, data);
+  const response = await api.patch<Article>(`/articles/${id}`, data);
   return response.data;
 }
 
 export async function deleteArticle(id: number): Promise<void> {
-  await api.delete(`${API_BASE}/articles/${id}`);
+  await api.delete(`/articles/${id}`);
 }

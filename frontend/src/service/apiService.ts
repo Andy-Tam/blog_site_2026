@@ -1,9 +1,10 @@
 import axios from "axios";
+import { env } from "../config/env";
 
-const TOKEN_KEY = "access_token";
-const baseURL = "localhost:3000";
+const TOKEN_KEY = env.VITE_LOCAL_STORAGE_ACCESS_TOKEN_KEY;
+const baseURL = env.VITE_API_URL;
 
-const api = axios.create({ baseURL: baseURL });
+const api = axios.create({ baseURL });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
