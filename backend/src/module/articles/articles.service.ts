@@ -68,13 +68,38 @@ export class ArticlesService extends BaseService<Article> {
     req: { user: { id: number; username: string } },
     createArticleDto: CreateArticleDto,
   ) {
-    const { tagIds, ...rest } = createArticleDto;
+    // Allowlist the writable fields: the author always comes from the
+    // JWT (via BaseService.create), never from client-supplied fields
+    // such as createdBy / id / deletedAt in the request body. (There is
+    // no global ValidationPipe whitelist, so DTOs alone do not strip
+    // extra properties.)
+    const { title, slug, content, publishStatus, isPublic, categoryId, tagIds } =
+      createArticleDto;
     const tags = await this.resolveTags(tagIds);
-    const saved = await super.create(req, {
-      ...rest,
-      tags,
-    } as Article);
+    const fields = { title, slug, content, publishStatus, isPublic, categoryId };
+    // Omit undefined fields so entity/DB defaults still apply.
+    const payload = Object.fromEntries(
+      Object.entries(fields).filter(([, value]) => value !== undefined),
+    );
+    const saved = await super.create(req, { ...payload, tags } as Article);
     return this.findOneWithRelations(saved.id);
+  }
+
+  /**
+   * Load an article the given user is allowed to mutate. Only the author
+   * may update/delete; a missing, soft-deleted, or someone else's article
+   * all surface as 404 so existence is not leaked (same convention as
+   * findOneBySlugForViewer). BaseService.findOne excludes soft-deleted.
+   */
+  private async findOwnedArticleOrThrow(id: number, userId: number) {
+    const article = await this.findOne({
+      where: { id },
+      relations: { tags: true },
+    });
+    if (!article || article.createdBy !== userId) {
+      throw new NotFoundException('Article not found');
+    }
+    return article;
   }
 
   async update(
@@ -82,15 +107,17 @@ export class ArticlesService extends BaseService<Article> {
     id: number,
     updateArticleDto: UpdateArticleDto,
   ) {
-    const article = await this.findOne({
-      where: { id },
-      relations: { tags: true },
-    });
-    if (!article) {
-      return this.findOne({ where: { id } });
+    const article = await this.findOwnedArticleOrThrow(id, req.user.id);
+    // Allowlist writable fields so a request body cannot reassign
+    // createdBy / id / deletedAt etc. (no ValidationPipe whitelist).
+    const { title, slug, content, publishStatus, isPublic, categoryId, tagIds } =
+      updateArticleDto;
+    const changes = { title, slug, content, publishStatus, isPublic, categoryId };
+    for (const [key, value] of Object.entries(changes)) {
+      if (value !== undefined) {
+        (article as unknown as Record<string, unknown>)[key] = value;
+      }
     }
-    const { tagIds, ...rest } = updateArticleDto;
-    Object.assign(article, rest);
     if (tagIds !== undefined) {
       article.tags = await this.resolveTags(tagIds);
     }
@@ -100,7 +127,12 @@ export class ArticlesService extends BaseService<Article> {
     return this.findOneWithRelations(saved.id);
   }
 
-  remove(req: { user: { id: number; username: string } }, id: number) {
+  async remove(
+    req: { user: { id: number; username: string } },
+    id: number,
+  ) {
+    await this.findOwnedArticleOrThrow(id, req.user.id);
     return super.trash(req, id);
   }
 }
+

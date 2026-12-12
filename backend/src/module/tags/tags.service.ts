@@ -35,12 +35,15 @@ export class TagsService extends NormalBaseService<Tag> {
   ) {
     const name = dto.name?.trim().toLowerCase();
     if (!name) {
-      return super.create(req, dto);
+      // Only `name` is writable; never pass the raw dto through, or a
+      // client could inject id / audit fields (no ValidationPipe).
+      return super.create(req, { name: dto.name });
     }
     const existing = await super.findOne({ where: { name } });
     if (existing) {
       return existing;
     }
-    return super.create(req, { ...dto, name });
+    return super.create(req, { name });
   }
 }
+

@@ -40,8 +40,14 @@ export default function ArticleDetail() {
     setAnchorEl(null);
   };
 
+  const [deleteError, setDeleteError] = useState("");
+
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteArticle(id),
+    onError: () => {
+      // e.g. 404 if the article is no longer the author's to delete.
+      setDeleteError(locale.article.deleteError);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["articles"] });
       queryClient.invalidateQueries({ queryKey: ["articleList"] });
@@ -122,6 +128,11 @@ export default function ArticleDetail() {
           borderRadius: 3,
         }}
       >
+        {deleteError && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {deleteError}
+          </Alert>
+        )}
         {/* 右上角三點按鈕 */}
         {ableToEdit && (
           <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
@@ -295,3 +306,4 @@ export default function ArticleDetail() {
     </Container>
   );
 }
+
