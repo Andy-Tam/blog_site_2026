@@ -3,6 +3,7 @@ import ArticleDetail from "../pages/articles/ArticleDetail";
 import ArticleForm from "../pages/articles/ArticleForm";
 import MyArticles from "../pages/MyArticles";
 import HomePage from "../pages/HomePage";
+import ArticlesPage from "../pages/ArticlesPage";
 import LoginPage from "../pages/auth/Login";
 import RegisterPage from "../pages/auth/RegisterPage";
 import PrivacyPolicy from "../pages/footer/PrivacyPolicy";
@@ -85,6 +86,7 @@ export default function Router() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/articles" element={<ArticlesPage />} />
       <Route path="*" element={<NotFound />} />
       {Object.entries(config).map(([modKey, mod]) => {
         return Object.entries(mod.pages)

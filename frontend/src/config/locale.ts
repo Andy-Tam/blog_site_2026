@@ -12,6 +12,7 @@ export const locale = {
     backToList: "返回列表",
     backHome: "返回首頁",
     home: "首頁",
+    articles: "文章",
     about: "關於",
     accountMenu: "帳戶選單",
     backToListArrow: "← 返回文章列表",
@@ -41,6 +42,10 @@ export const locale = {
     noResults: "搵唔到符合條件嘅文章",
     noResultsTip: "試下改一改關鍵字，或者清除分類／標籤篩選再睇。",
     loadError: "無法載入文章列表",
+  },
+  articles: {
+    title: "文章",
+    subtitle: "技術探索、學習筆記同生活隨筆，全部收錄喺呢度。可以按標題搜尋，或者用分類同標籤篩選。",
   },
   article: {
     createTitle: "撰寫新文章",

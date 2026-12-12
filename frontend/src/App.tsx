@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrowserRouter, Link as RouterLink } from "react-router-dom";
+import { BrowserRouter, Link as RouterLink, useLocation } from "react-router-dom";
 import {
   AppBar,
   Toolbar,
@@ -23,6 +23,46 @@ const footerLinks = [
   { to: "/contact", label: locale.footer.contact },
   { to: "/privacy", label: locale.footer.privacy },
 ];
+
+const navLinks = [
+  { to: "/", label: locale.nav.home, hideOnMobile: true },
+  { to: "/articles", label: locale.nav.articles, hideOnMobile: false },
+  { to: "/about", label: locale.nav.about, hideOnMobile: true },
+];
+
+function NavButtons() {
+  const { pathname } = useLocation();
+  const isActive = (to: string) =>
+    to === "/" ? pathname === "/" : pathname.startsWith(to);
+
+  return (
+    <Box
+      component="nav"
+      aria-label="主導覽"
+      sx={{ display: "flex", gap: { xs: 0, sm: 1 } }}
+    >
+      {navLinks.map((link) => (
+        <Button
+          key={link.to}
+          color="inherit"
+          component={RouterLink}
+          to={link.to}
+          aria-current={isActive(link.to) ? "page" : undefined}
+          sx={{
+            display: link.hideOnMobile
+              ? { xs: "none", sm: "inline-flex" }
+              : "inline-flex",
+            ...(isActive(link.to)
+              ? { color: "primary.main", fontWeight: 700 }
+              : {}),
+          }}
+        >
+          {link.label}
+        </Button>
+      ))}
+    </Box>
+  );
+}
 
 export default function App() {
   const { user: loginUser } = useAppSelector((state: any) => state.auth);
@@ -94,25 +134,7 @@ export default function App() {
                   >
                     {locale.brand}
                   </Typography>
-                  <Box
-                    component="nav"
-                    aria-label="主導覽"
-                    sx={{
-                      display: { xs: "none", sm: "flex" },
-                      gap: 1,
-                    }}
-                  >
-                    <Button color="inherit" component={RouterLink} to="/">
-                      {locale.nav.home}
-                    </Button>
-                    <Button
-                      color="inherit"
-                      component={RouterLink}
-                      to="/about"
-                    >
-                      {locale.nav.about}
-                    </Button>
-                  </Box>
+                  <NavButtons />
                 </Box>
 
                 <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
