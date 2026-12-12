@@ -67,12 +67,14 @@ export abstract class BaseService<T extends BaseEntity> {
     req: { user: { id: number; username: string } },
     dto: DeepPartial<T>,
   ) {
+    // Audit fields come after the dto spread so client-supplied
+    // createdBy / updatedBy / timestamps cannot override them.
     const payload = this.repository.create({
+      ...dto,
       createdAt: new Date(),
       createdBy: req?.user?.id ?? null,
       updatedAt: new Date(),
       updatedBy: req?.user?.id ?? null,
-      ...dto,
     });
     return this.repository.save(payload);
   }
@@ -119,3 +121,4 @@ export abstract class BaseService<T extends BaseEntity> {
     return { data, total, page, totalPages, limit };
   }
 }
+

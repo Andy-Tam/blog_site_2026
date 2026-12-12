@@ -1,30 +1,74 @@
-import { useState, useMemo } from "react";
-import { BrowserRouter, Link as RouterLink } from "react-router-dom";
+import { useState } from "react";
+import { BrowserRouter, Link as RouterLink, useLocation } from "react-router-dom";
 import {
   AppBar,
   Toolbar,
   Typography,
   Button,
-  IconButton,
   Container,
   Box,
   CssBaseline,
   Menu,
   MenuItem,
 } from "@mui/material";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider, alpha } from "@mui/material/styles";
 import Router from "./config/routes";
 import { locale } from "./config/locale";
 import { useAppDispatch, useAppSelector } from "./store/hook";
 import { logout } from "./store/authSlice";
 import { useCustomTheme } from "./hooks/useTheme";
 
+const footerLinks = [
+  { to: "/about", label: locale.footer.about },
+  { to: "/contact", label: locale.footer.contact },
+  { to: "/privacy", label: locale.footer.privacy },
+];
+
+const navLinks = [
+  { to: "/", label: locale.nav.home, hideOnMobile: true },
+  { to: "/articles", label: locale.nav.articles, hideOnMobile: false },
+  { to: "/about", label: locale.nav.about, hideOnMobile: true },
+];
+
+function NavButtons() {
+  const { pathname } = useLocation();
+  const isActive = (to: string) =>
+    to === "/" ? pathname === "/" : pathname.startsWith(to);
+
+  return (
+    <Box
+      component="nav"
+      aria-label="主導覽"
+      sx={{ display: "flex", gap: { xs: 0, sm: 1 } }}
+    >
+      {navLinks.map((link) => (
+        <Button
+          key={link.to}
+          color="inherit"
+          component={RouterLink}
+          to={link.to}
+          aria-current={isActive(link.to) ? "page" : undefined}
+          sx={{
+            display: link.hideOnMobile
+              ? { xs: "none", sm: "inline-flex" }
+              : "inline-flex",
+            ...(isActive(link.to)
+              ? { color: "primary.main", fontWeight: 700 }
+              : {}),
+          }}
+        >
+          {link.label}
+        </Button>
+      ))}
+    </Box>
+  );
+}
+
 export default function App() {
   const { user: loginUser } = useAppSelector((state: any) => state.auth);
-  // const [mode, setMode] = useState<"light" | "dark">("dark");
   const dispatch = useAppDispatch();
 
-  const { theme, mode, IconButtonComponent } = useCustomTheme();
+  const { theme, IconButtonComponent } = useCustomTheme();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorEl);
 
@@ -39,28 +83,6 @@ export default function App() {
     dispatch(logout());
     handleMenuClose();
   };
-
-  // const theme = useMemo(
-  //   () =>
-  //     createTheme({
-  //       palette: {
-  //         mode,
-  //         primary: { main: "#6750a4" },
-  //         ...(mode === "dark"
-  //           ? {
-  //               background: { default: "#16171d", paper: "#1a1a2e" },
-  //               text: { primary: "#f3f4f6", secondary: "#9ca3af" },
-  //             }
-  //           : {
-  //               background: { default: "#f8fafc", paper: "#ffffff" },
-  //               text: { primary: "#0f172a", secondary: "#64748b" },
-  //             }),
-  //       },
-  //     }),
-  //   [mode],
-  // );
-
-  const isDark = mode === "dark";
 
   return (
     <ThemeProvider theme={theme}>
@@ -79,39 +101,73 @@ export default function App() {
           <AppBar
             position="sticky"
             color="default"
-            elevation={1}
-            sx={{ bgcolor: "background.paper", color: "text.primary" }}
+            elevation={0}
+            sx={(muiTheme) => ({
+              bgcolor: alpha(muiTheme.palette.background.paper, 0.88),
+              backdropFilter: "blur(10px)",
+              color: "text.primary",
+              borderBottom: `1px solid ${muiTheme.palette.divider}`,
+            })}
           >
             <Container maxWidth="md">
-              <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
-                <Typography
-                  variant="h6"
-                  component={RouterLink}
-                  to="/"
-                  sx={{
-                    fontWeight: "bold",
-                    letterSpacing: "-0.5px",
-                    textDecoration: "none",
-                    color: "inherit",
-                  }}
+              <Toolbar
+                disableGutters
+                sx={{ justifyContent: "space-between", gap: 2 }}
+              >
+                <Box
+                  sx={{ display: "flex", alignItems: "center", gap: 3 }}
                 >
-                  {locale.brand}
-                </Typography>
+                  <Typography
+                    variant="h6"
+                    component={RouterLink}
+                    to="/"
+                    sx={{
+                      fontWeight: 800,
+                      letterSpacing: "0.14em",
+                      textDecoration: "none",
+                      color: "inherit",
+                      "&::after": {
+                        content: '"."',
+                        color: "primary.main",
+                      },
+                    }}
+                  >
+                    {locale.brand}
+                  </Typography>
+                  <NavButtons />
+                </Box>
 
-                <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-                  {/* 3) Button group with login user display name as parent, with dropdown button of create article, my article, logout */}
+                <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
                   {loginUser ? (
                     <>
                       <Button
                         variant="outlined"
+                        color="inherit"
                         onClick={handleMenuClick}
+                        aria-haspopup="menu"
+                        aria-expanded={openMenu}
+                        aria-label={locale.nav.accountMenu}
                         endIcon={
-                          <Box component="span" sx={{ fontSize: "0.75rem" }}>
+                          <Box
+                            component="span"
+                            aria-hidden="true"
+                            sx={{ fontSize: "0.7rem" }}
+                          >
                             ▼
                           </Box>
                         }
+                        sx={{ maxWidth: { xs: 140, sm: "none" } }}
                       >
-                        {loginUser.displayName || loginUser.username}
+                        <Box
+                          component="span"
+                          sx={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {loginUser.displayName || loginUser.username}
+                        </Box>
                       </Button>
                       <Menu
                         anchorEl={anchorEl}
@@ -138,7 +194,6 @@ export default function App() {
                       </Menu>
                     </>
                   ) : (
-                    /* 2) Login button at right top corner */
                     <Button
                       variant="contained"
                       disableElevation
@@ -149,52 +204,6 @@ export default function App() {
                     </Button>
                   )}
 
-                  {/* 1) Theme change button on top bar with icon switch between dark/light */}
-                  {/* <IconButton
-                    onClick={() => setMode(mode === "light" ? "dark" : "light")}
-                    color="inherit"
-                    title={
-                      mode === "light"
-                        ? locale.theme.lightModeTitle
-                        : locale.theme.darkModeTitle
-                    }
-                  >
-                    {mode === "light" ? (
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                      </svg>
-                    ) : (
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="5" />
-                        <line x1="12" y1="1" x2="12" y2="3" />
-                        <line x1="12" y1="21" x2="12" y2="23" />
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                        <line x1="1" y1="12" x2="3" y2="12" />
-                        <line x1="21" y1="12" x2="23" y2="12" />
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                      </svg>
-                    )}
-                  </IconButton> */}
                   <IconButtonComponent />
                 </Box>
               </Toolbar>
@@ -202,69 +211,71 @@ export default function App() {
           </AppBar>
 
           {/* 路由切換區域 (Using routes.tsx) */}
-          <Box sx={{ flex: 1 }}>
+          <Box component="main" sx={{ flex: 1 }}>
             <Router />
           </Box>
 
           {/* Footer with privacy policy, about, contact */}
           <Box
             component="footer"
-            sx={{
-              py: 4,
+            sx={(muiTheme) => ({
+              py: 5,
               mt: "auto",
-              borderTop: `1px solid ${isDark ? "#2e303a" : "#e2e8f0"}`,
+              borderTop: `1px solid ${muiTheme.palette.divider}`,
               bgcolor: "background.paper",
-              textAlign: "center",
-            }}
+            })}
           >
             <Container maxWidth="md">
               <Box
                 sx={{
                   display: "flex",
-                  justifyContent: "center",
-                  gap: 4,
-                  mb: 2,
-                  flexWrap: "wrap",
+                  flexDirection: { xs: "column", sm: "row" },
+                  justifyContent: "space-between",
+                  alignItems: { xs: "flex-start", sm: "center" },
+                  gap: 3,
                 }}
               >
-                <Typography
-                  component={RouterLink}
-                  to="/privacy"
-                  sx={{
-                    color: "text.secondary",
-                    textDecoration: "none",
-                    fontSize: "0.875rem",
-                    "&:hover": { color: "primary.main" },
-                  }}
+                <Box>
+                  <Typography
+                    variant="h6"
+                    sx={{ fontWeight: 800, letterSpacing: "0.14em" }}
+                  >
+                    {locale.brand}
+                    <Box component="span" sx={{ color: "primary.main" }}>
+                      .
+                    </Box>
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {locale.footer.tagline}
+                  </Typography>
+                </Box>
+                <Box
+                  component="nav"
+                  aria-label="頁尾導覽"
+                  sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}
                 >
-                  {locale.footer.privacy}
-                </Typography>
-                <Typography
-                  component={RouterLink}
-                  to="/about"
-                  sx={{
-                    color: "text.secondary",
-                    textDecoration: "none",
-                    fontSize: "0.875rem",
-                    "&:hover": { color: "primary.main" },
-                  }}
-                >
-                  {locale.footer.about}
-                </Typography>
-                <Typography
-                  component={RouterLink}
-                  to="/contact"
-                  sx={{
-                    color: "text.secondary",
-                    textDecoration: "none",
-                    fontSize: "0.875rem",
-                    "&:hover": { color: "primary.main" },
-                  }}
-                >
-                  {locale.footer.contact}
-                </Typography>
+                  {footerLinks.map((link) => (
+                    <Typography
+                      key={link.to}
+                      component={RouterLink}
+                      to={link.to}
+                      sx={{
+                        color: "text.secondary",
+                        textDecoration: "none",
+                        fontSize: "0.875rem",
+                        "&:hover": { color: "primary.main" },
+                      }}
+                    >
+                      {link.label}
+                    </Typography>
+                  ))}
+                </Box>
               </Box>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: 4 }}
+              >
                 © {new Date().getFullYear()} {locale.brand}. All rights
                 reserved.
               </Typography>

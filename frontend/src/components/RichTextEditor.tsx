@@ -40,12 +40,22 @@ export default function RichTextEditor({
   if (!editor) return null;
 
   return (
-    <Paper variant="outlined" sx={{ overflow: "hidden", borderRadius: 1 }}>
+    <Paper
+      variant="outlined"
+      sx={{
+        overflow: "hidden",
+        borderRadius: 2,
+        "&:focus-within": { borderColor: "primary.main" },
+      }}
+    >
       {/* 編輯器工具列 */}
       <Box
+        role="toolbar"
+        aria-label="文字格式工具列"
         sx={{
           p: 1,
-          borderBottom: "1px solid #e2e8f0",
+          borderBottom: 1,
+          borderColor: "divider",
           display: "flex",
           flexWrap: "wrap",
           gap: 1,
@@ -56,6 +66,7 @@ export default function RichTextEditor({
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 1 }).run()
             }
+            aria-label="標題 1"
             variant={
               editor.isActive("heading", { level: 1 })
                 ? "contained"
@@ -68,8 +79,10 @@ export default function RichTextEditor({
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
+            aria-label="標題 2"
+            aria-pressed={editor.isActive("heading", { level: 2 })}
             variant={
-              editor.isActive("heading", { level: 1 })
+              editor.isActive("heading", { level: 2 })
                 ? "contained"
                 : "outlined"
             }
@@ -80,6 +93,7 @@ export default function RichTextEditor({
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 3 }).run()
             }
+            aria-label="標題 3"
             variant={
               editor.isActive("heading", { level: 3 })
                 ? "contained"
@@ -93,6 +107,7 @@ export default function RichTextEditor({
         <ButtonGroup size="small" variant="outlined">
           <Button
             onClick={() => editor.chain().focus().toggleBold().run()}
+            aria-label="粗體"
             variant={editor.isActive("bold") ? "contained" : "outlined"}
             sx={{ fontWeight: "bold" }}
           >
@@ -100,6 +115,7 @@ export default function RichTextEditor({
           </Button>
           <Button
             onClick={() => editor.chain().focus().toggleItalic().run()}
+            aria-label="斜體"
             variant={editor.isActive("italic") ? "contained" : "outlined"}
             sx={{ fontStyle: "italic" }}
           >
@@ -107,6 +123,7 @@ export default function RichTextEditor({
           </Button>
           <Button
             onClick={() => editor.chain().focus().toggleStrike().run()}
+            aria-label="刪除線"
             variant={editor.isActive("strike") ? "contained" : "outlined"}
             sx={{ textDecoration: "line-through" }}
           >
@@ -117,24 +134,28 @@ export default function RichTextEditor({
         <ButtonGroup size="small" variant="outlined">
           <Button
             onClick={() => editor.chain().focus().toggleBulletList().run()}
+            aria-label="項目清單"
             variant={editor.isActive("bulletList") ? "contained" : "outlined"}
           >
             • 清單
           </Button>
           <Button
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            aria-label="編號清單"
             variant={editor.isActive("orderedList") ? "contained" : "outlined"}
           >
             1. 編號
           </Button>
           <Button
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+            aria-label="程式碼區塊"
             variant={editor.isActive("codeBlock") ? "contained" : "outlined"}
           >
             {"</>"} 程式碼
           </Button>
           <Button
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            aria-label="引用"
             variant={editor.isActive("blockquote") ? "contained" : "outlined"}
           >
             ” 引用
@@ -191,7 +212,8 @@ export default function RichTextEditor({
           "& .ProseMirror": {
             outline: "none",
             // minHeight: 280,
-            lineHeight: 1.5,
+            lineHeight: 1.8,
+            minHeight: 260,
           },
           "& .ProseMirror pre": {
             bgcolor: "#1e293b",
@@ -201,20 +223,22 @@ export default function RichTextEditor({
             fontFamily: "monospace",
           },
           "& .ProseMirror blockquote": {
-            borderLeft: "4px solid #cbd5e1",
+            borderLeft: "4px solid",
+            borderColor: "primary.main",
             pl: 2,
-            color: "#64748b",
+            color: "text.secondary",
           },
           "& .ProseMirror table": {
             borderCollapse: "collapse",
             tableLayout: "fixed",
-            width: "50%",
+            width: "100%",
             // margin: "1em 0",
             overflow: "hidden",
           },
           "& .ProseMirror table td, & .ProseMirror table th": {
             // minWidth: "1em",
-            border: "1px solid #cbd5e1",
+            border: "1px solid",
+            borderColor: "divider",
             padding: "8px",
             verticalAlign: "top",
             boxSizing: "border-box",

@@ -4,47 +4,129 @@ import { locale } from "../config/locale";
 
 type Theme = "light" | "dark";
 
+const SERIF_FONT =
+  '"Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif';
+const SANS_FONT =
+  '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/**
+ * ANTRATA design direction: warm editorial.
+ * A paper-like background, ink-coloured text, serif display headings and a
+ * single muted violet accent (kept from the previous palette) so technical
+ * articles, learning notes and life essays all sit comfortably together.
+ */
 export const useCustomTheme = () => {
   const [mode, setMode] = useState<Theme>("dark");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("pageTheme");
+    if (saved === "light" || saved === "dark") {
+      setMode(saved);
+    } else if (
+      window.matchMedia("(prefers-color-scheme: light)").matches
+    ) {
+      setMode("light");
+    }
+  }, []);
+
   const theme = useMemo(
     () =>
       createTheme({
         palette: {
           mode,
-          primary: { main: "#6750a4" },
+          primary:
+            mode === "dark"
+              ? { main: "#b79cff", contrastText: "#1b1430" }
+              : { main: "#5f439e", contrastText: "#ffffff" },
           ...(mode === "dark"
             ? {
-                background: { default: "#16171d", paper: "#1a1a2e" },
-                text: { primary: "#f3f4f6", secondary: "#9ca3af" },
+                background: { default: "#14161c", paper: "#1c1f27" },
+                text: { primary: "#f2f0ea", secondary: "#a8adb8" },
+                divider: "rgba(242, 240, 234, 0.12)",
               }
             : {
-                background: { default: "#f8fafc", paper: "#ffffff" },
-                text: { primary: "#0f172a", secondary: "#64748b" },
+                background: { default: "#faf7f1", paper: "#fffdf8" },
+                text: { primary: "#211d18", secondary: "#6b6257" },
+                divider: "rgba(33, 29, 24, 0.12)",
               }),
+        },
+        shape: { borderRadius: 12 },
+        typography: {
+          fontFamily: SANS_FONT,
+          h1: { fontFamily: SERIF_FONT, fontWeight: 700, lineHeight: 1.25 },
+          h2: { fontFamily: SERIF_FONT, fontWeight: 700, lineHeight: 1.3 },
+          h3: { fontFamily: SERIF_FONT, fontWeight: 700, lineHeight: 1.35 },
+          h4: { fontFamily: SERIF_FONT, fontWeight: 700, lineHeight: 1.35 },
+          h5: { fontFamily: SERIF_FONT, fontWeight: 700, lineHeight: 1.4 },
+          h6: { fontWeight: 700, lineHeight: 1.4 },
+          body1: { lineHeight: 1.8 },
+          body2: { lineHeight: 1.7 },
+          button: { textTransform: "none", fontWeight: 600 },
+        },
+        components: {
+          MuiCssBaseline: {
+            styleOverrides: {
+              "::selection": {
+                backgroundColor:
+                  mode === "dark"
+                    ? "rgba(183, 156, 255, 0.35)"
+                    : "rgba(95, 67, 158, 0.22)",
+              },
+              ":focus-visible": {
+                outline: `2px solid ${mode === "dark" ? "#b79cff" : "#5f439e"}`,
+                outlineOffset: 2,
+              },
+            },
+          },
+          MuiButton: {
+            styleOverrides: {
+              root: { borderRadius: 999, boxShadow: "none" },
+            },
+          },
+          MuiChip: {
+            styleOverrides: {
+              root: { fontWeight: 600 },
+            },
+          },
+          MuiPaper: {
+            styleOverrides: {
+              outlined: {
+                borderColor:
+                  mode === "dark"
+                    ? "rgba(242, 240, 234, 0.12)"
+                    : "rgba(33, 29, 24, 0.12)",
+              },
+            },
+          },
+          MuiCard: {
+            styleOverrides: {
+              root: {
+                backgroundImage: "none",
+              },
+            },
+          },
         },
       }),
     [mode],
   );
-
-  useEffect(() => {
-    const localHistoryTheme = localStorage.getItem("pageTheme") as Theme;
-    setMode(localHistoryTheme);
-  }, []);
 
   const onSwitchTheme = () => {
     const newMode = mode === "light" ? "dark" : "light";
     setMode(newMode);
     localStorage.setItem("pageTheme", newMode);
   };
+
+  const toggleLabel =
+    mode === "light"
+      ? locale.theme.darkModeTitle
+      : locale.theme.lightModeTitle;
+
   const IconButtonComponent = () => (
     <IconButton
       onClick={onSwitchTheme}
       color="inherit"
-      title={
-        mode === "light"
-          ? locale.theme.lightModeTitle
-          : locale.theme.darkModeTitle
-      }
+      title={toggleLabel}
+      aria-label={toggleLabel}
     >
       {mode === "light" ? (
         <svg
@@ -56,6 +138,7 @@ export const useCustomTheme = () => {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
         >
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </svg>
@@ -69,6 +152,7 @@ export const useCustomTheme = () => {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
         >
           <circle cx="12" cy="12" r="5" />
           <line x1="12" y1="1" x2="12" y2="3" />
@@ -83,5 +167,6 @@ export const useCustomTheme = () => {
       )}
     </IconButton>
   );
+
   return { IconButtonComponent, theme, mode };
 };

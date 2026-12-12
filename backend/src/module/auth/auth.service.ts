@@ -51,6 +51,20 @@ export class AuthService {
       dto.password,
       +env.USER_PASSWORD_HASH_ROUND,
     );
-    return this.usersService.create(req, { ...dto, password: passwordHash });
+    // Allowlist writable fields (no ValidationPipe whitelist): a client
+    // must not be able to inject id / createdBy / deletedAt etc.
+    const user = await this.usersService.create(req, {
+      username: normalisedUsername,
+      displayName: dto.displayName,
+      password: passwordHash,
+    });
+    // Never return the password hash (the entity's select:false only
+    // applies to queries, not to the saved entity).
+    return {
+      id: user.id,
+      username: user.username,
+      displayName: user.displayName,
+    };
   }
 }
+

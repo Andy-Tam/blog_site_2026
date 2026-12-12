@@ -35,15 +35,31 @@ export interface ArticleFormData {
   categoryId?: number | null;
   tagIds?: number[];
 }
+export interface FetchArticlesParams {
+  currentPage: number;
+  limit: number;
+  /** Title keyword (case-insensitive partial match on the backend). */
+  search?: string;
+  categoryId?: number | null;
+  tagId?: number | null;
+}
+
 export async function fetchArticles({
   currentPage,
   limit,
-}: {
-  currentPage: number;
-  limit: number;
-}): Promise<PaginatedResponse> {
+  search,
+  categoryId,
+  tagId,
+}: FetchArticlesParams): Promise<PaginatedResponse> {
+  const params = new URLSearchParams({
+    page: String(currentPage),
+    limit: String(limit),
+  });
+  if (search?.trim()) params.set("search", search.trim());
+  if (categoryId) params.set("categoryId", String(categoryId));
+  if (tagId) params.set("tagId", String(tagId));
   const response = await api.get<PaginatedResponse>(
-    `${API_BASE}/articles?page=${currentPage}&limit=${limit}`,
+    `${API_BASE}/articles?${params.toString()}`,
   );
   return response.data;
 }
