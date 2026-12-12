@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { useParams, useNavigate, Link as RouterLink } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Container,
   Box,
   Button,
   Alert,
-  IconButton,
-  Menu,
-  MenuItem,
   Chip,
   Divider,
   Skeleton,
@@ -20,6 +17,8 @@ import {
 } from "../../service/articleService";
 import { locale } from "../../config/locale";
 import PageLayout from "../../components/PageLayout";
+import ArticleActionsMenu from "../../components/ArticleActionsMenu";
+import { getSafeReturnPath } from "../../utils/article-navigation";
 import { formatDate } from "../../utils/datetime-utils";
 import { useAppSelector } from "../../store/hook";
 
@@ -27,17 +26,29 @@ export default function ArticleDetail() {
   const { user: loginUser } = useAppSelector((state) => state.auth);
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
 
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const openMenu = Boolean(anchorEl);
-
-  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
+  // Return to the list the reader came from (home / articles / my
+  // articles, filters preserved via router state). Direct visits or
+  // shared links fall back to in-app history, then the article list.
+  const returnPath = getSafeReturnPath(location.state);
+  const backLabel = returnPath?.startsWith("/articles/my")
+    ? locale.nav.backToMyArticles
+    : returnPath === "/" || returnPath?.startsWith("/?")
+      ? locale.nav.backHome
+      : locale.nav.backToListArrow.replace("← ", "");
+  const handleBack = () => {
+    if (returnPath) {
+      navigate(returnPath);
+    } else if (
+      typeof window !== "undefined" &&
+      (window.history.state?.idx ?? 0) > 0
+    ) {
+      navigate(-1);
+    } else {
+      navigate("/articles");
+    }
   };
 
   const [deleteError, setDeleteError] = useState("");
@@ -52,7 +63,7 @@ export default function ArticleDetail() {
       queryClient.invalidateQueries({ queryKey: ["articles"] });
       queryClient.invalidateQueries({ queryKey: ["articleList"] });
       queryClient.invalidateQueries({ queryKey: ["my-articles"] });
-      navigate("/");
+      navigate(returnPath ?? "/articles");
     },
   });
 
@@ -107,8 +118,8 @@ export default function ArticleDetail() {
         <Alert severity="error" sx={{ mb: 3 }}>
           {error || locale.article.notFound}
         </Alert>
-        <Button variant="contained" component={RouterLink} to="/">
-          {locale.nav.backHome}
+        <Button variant="contained" onClick={handleBack}>
+          {backLabel}
         </Button>
       </Container>
     );
@@ -122,54 +133,38 @@ export default function ArticleDetail() {
       hideAccent
       headerMb={{ xs: 2, sm: 3 }}
       component="article"
-      topAction={
-        <Button variant="text" color="inherit" onClick={() => navigate("/")}>
-          {locale.nav.backToListArrow}
-        </Button>
-      }
       actions={
-        ableToEdit ? (
-          <>
-            <IconButton
-              size="small"
-              onClick={handleMenuClick}
-              aria-label={locale.article.articleMenu}
-              aria-haspopup="menu"
-              aria-expanded={openMenu}
-              sx={{ color: "text.secondary" }}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="5" r="1.8" />
-                <circle cx="12" cy="12" r="1.8" />
-                <circle cx="12" cy="19" r="1.8" />
-              </svg>
-            </IconButton>
-            <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
-              <MenuItem
-                component={RouterLink}
-                to={`/articles/${article.slug}/edit`}
-                onClick={handleMenuClose}
-              >
-                {locale.article.edit}
-              </MenuItem>
-              <MenuItem
-                onClick={() => {
-                  handleMenuClose();
-                  handleDelete(article.id);
-                }}
-                sx={{ color: "error.main" }}
-              >
-                {locale.article.trash}
-              </MenuItem>
-            </Menu>
-          </>
-        ) : undefined
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Button
+            variant="outlined"
+            color="inherit"
+            size="small"
+            onClick={handleBack}
+            aria-label={backLabel}
+            sx={{
+              borderRadius: 999,
+              minHeight: 40,
+              px: 1.75,
+              whiteSpace: "nowrap",
+              color: "text.secondary",
+              borderColor: "divider",
+              "&:hover": {
+                color: "primary.main",
+                borderColor: "primary.main",
+                bgcolor: "transparent",
+              },
+            }}
+          >
+            {locale.nav.back}
+          </Button>
+          {ableToEdit && (
+            <ArticleActionsMenu
+              editTo={`/articles/${article.slug}/edit`}
+              editState={returnPath ? { from: returnPath } : undefined}
+              onDelete={() => handleDelete(article.id)}
+            />
+          )}
+        </Box>
       }
     >
       {deleteError && (

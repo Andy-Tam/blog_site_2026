@@ -12,7 +12,7 @@ import {
   FormControlLabel,
   Alert,
 } from "@mui/material";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createArticle,
@@ -24,6 +24,7 @@ import { fetchCategories } from "../../service/categoryService";
 import { fetchTags, createTag } from "../../service/tagService";
 import RichTextEditor from "../../components/RichTextEditor";
 import PageLayout from "../../components/PageLayout";
+import { getSafeReturnPath } from "../../utils/article-navigation";
 import { Controller, useForm } from "react-hook-form";
 import { locale } from "../../config/locale";
 import { ArticlePublishStatus } from "../../enum/Article";
@@ -61,7 +62,11 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   });
 
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
+  // Where the reader originally came from, carried through edit mode so
+  // the article page's back button still returns to that list.
+  const returnPath = getSafeReturnPath(location.state);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm({
     defaultValues: {
@@ -114,7 +119,9 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
         : createArticle(articleData),
     onSuccess: (d) => {
       queryClient.invalidateQueries({ queryKey: ["articles"] });
-      navigate(`/articles/${d.slug}`);
+      navigate(`/articles/${d.slug}`, {
+        state: returnPath ? { from: returnPath } : undefined,
+      });
     },
     onError: (err: any) => {
       setSubmitError(
@@ -143,7 +150,7 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
       paper
       contentSx={{ p: { xs: 2.5, sm: 4 } }}
       actions={
-        <Button variant="outlined" color="inherit" onClick={() => navigate("/")}>
+        <Button variant="outlined" color="inherit" onClick={() => navigate(returnPath ?? "/")}>
           {locale.nav.backToList}
         </Button>
       }
@@ -383,7 +390,7 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
             variant="outlined"
             color="inherit"
             size="large"
-            onClick={() => navigate("/")}
+            onClick={() => navigate(returnPath ?? "/")}
             disabled={submitting}
           >
             {locale.nav.cancel}
