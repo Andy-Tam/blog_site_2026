@@ -11,6 +11,7 @@ import {
   CircularProgress,
   Alert,
   Pagination,
+  Chip,
 } from "@mui/material";
 import axios from "axios";
 import { locale } from "../config/locale";
@@ -23,6 +24,8 @@ interface Article {
   slug: string;
   content: string;
   createdAt?: string;
+  category?: { id: number; name: string } | null;
+  tags?: { id: number; name: string }[];
 }
 
 const stripHtml = (html: string) => html.replace(/<[^>]*>?/gm, "");
@@ -93,6 +96,27 @@ export default function MyArticles() {
                 >
                   {article.title}
                 </Typography>
+                {(article.category || (article.tags ?? []).length > 0) && (
+                  <Box
+                    sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2 }}
+                  >
+                    {article.category && (
+                      <Chip
+                        label={article.category.name}
+                        color="primary"
+                        size="small"
+                      />
+                    )}
+                    {(article.tags ?? []).map((tag) => (
+                      <Chip
+                        key={tag.id}
+                        label={tag.name}
+                        size="small"
+                        variant="outlined"
+                      />
+                    ))}
+                  </Box>
+                )}
                 <Typography
                   variant="body2"
                   color="text.secondary"

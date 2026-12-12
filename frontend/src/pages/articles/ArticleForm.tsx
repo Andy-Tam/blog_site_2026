@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Container,
   Box,
@@ -10,6 +10,7 @@ import {
   MenuItem,
   InputLabel,
   Checkbox,
+  FormControl,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate, useParams } from "react-router-dom";
@@ -18,7 +19,10 @@ import {
   createArticle,
   updateArticle,
   fetchArticleBySlug,
+  type ArticleFormData,
 } from "../../service/articleService";
+import { fetchCategories } from "../../service/categoryService";
+import { fetchTags, createTag } from "../../service/tagService";
 import RichTextEditor from "../../components/RichTextEditor";
 import { Controller, useForm } from "react-hook-form";
 import { locale } from "../../config/locale";
@@ -32,32 +36,82 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
     enabled: mode === "edit" && !!existingSlug,
   });
 
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const [tagSearch, setTagSearch] = useState("");
+  const [tagSearchDebounce, setTagSearchDebounce] = useState("");
+  const [isComposing, setIsComposing] = useState(false);
+
+  useEffect(() => {
+    if (isComposing) return;
+    const timer = setTimeout(() => {
+      setTagSearchDebounce(tagSearch);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [tagSearch, isComposing]);
+
+  const { data: tags } = useQuery({
+    queryKey: ["tags", tagSearchDebounce],
+    queryFn: () => fetchTags(tagSearchDebounce, 5),
+  });
+
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const queryClient = useQueryClient();
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, setValue, getValues } = useForm({
     defaultValues: {
       title: "",
       slug: "",
       content: "",
-      publishStatus: "Drafted",
+      publishStatus: ArticlePublishStatus.DRAFT,
       isPublic: true,
+      categoryId: "",
+      tagIds: [] as number[],
     },
   });
 
   useEffect(() => {
     if (mode === "create" || !existingArticle) return;
-    reset(existingArticle);
+    reset({
+      ...existingArticle,
+      publishStatus: existingArticle.publishStatus ?? "DRAFT",
+      // The article API returns the full category object; use it as the
+      // default value so an existing article keeps its category in edit mode.
+      categoryId:
+        existingArticle.category?.id ?? existingArticle.categoryId ?? "",
+      tagIds: existingArticle.tags?.map((tag) => tag.id) ?? [],
+    });
   }, [existingArticle, mode, reset]);
 
+  const createTagMutation = useMutation({
+    mutationFn: (name: string) => createTag(name),
+    onSuccess: (tag) => {
+      setTagSearch("");
+      setTagSearchDebounce("");
+
+      console.log("tag.id", tag.id);
+      const newTags = [];
+      queryClient.invalidateQueries({ queryKey: ["tags"] });
+      console.log(`getValues("tagIds")`, getValues("tagIds"));
+      if (Array.isArray(getValues("tagIds")))
+        newTags.push(...getValues("tagIds").filter((id) => !!id));
+      newTags.push(tag.id);
+      setValue("tagIds", newTags);
+      // setNewTagName("");
+    },
+    onError: (err: any) => {
+      console.log(err.response?.data?.message);
+    },
+  });
+
   const mutation = useMutation({
-    mutationFn: (articleData: {
-      title: string;
-      slug: string;
-      content: string;
-    }) =>
+    mutationFn: (articleData: ArticleFormData) =>
       mode === "edit" && existingArticle
         ? updateArticle(existingArticle.id, articleData)
         : createArticle(articleData),
@@ -71,7 +125,14 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   });
 
   const onSubmit = (data: any) => {
-    mutation.mutate(data);
+    mutation.mutate({
+      ...data,
+      categoryId:
+        data.categoryId === "" || data.categoryId == null
+          ? null
+          : Number(data.categoryId),
+      tagIds: data.tagIds ?? [],
+    });
   };
 
   const submitting = mutation.isPending;
@@ -149,6 +210,98 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
               </>
             )}
           />
+
+          <Controller
+            name="categoryId"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                select
+                fullWidth
+                label={locale.article.categoryLabel}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              >
+                <MenuItem value="">{locale.article.noCategory}</MenuItem>
+                {(categories ?? []).map((category) => (
+                  <MenuItem key={category.id} value={category.id}>
+                    {category.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+          />
+
+          <Controller
+            name="tagIds"
+            control={control}
+            render={({ field }) => (
+              <FormControl fullWidth>
+                <InputLabel id="article-tags-label">
+                  {locale.article.tagsLabel}
+                </InputLabel>
+                <Select
+                  labelId="article-tags-label"
+                  multiple
+                  label={locale.article.tagsLabel}
+                  value={field.value ?? []}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // 過濾掉點擊搜尋框或按鈕時產生的 undefined
+                    const cleanIds = (Array.isArray(val) ? val : [val]).filter(
+                      (id): id is number => typeof id === "number",
+                    );
+                    field.onChange(cleanIds);
+                  }}
+                  onBlur={field.onBlur}
+                  renderValue={(selected) =>
+                    (selected as number[])
+                      .map(
+                        (id) =>
+                          tags?.find((tag) => tag.id === id)?.name ??
+                          String(id),
+                      )
+                      .join(", ")
+                  }
+                >
+                  <Box>
+                    <TextField
+                      fullWidth
+                      sx={{ px: 1, mb: 1 }}
+                      placeholder="search"
+                      value={tagSearch}
+                      onChange={(e) => setTagSearch(e.target.value)}
+                      onCompositionStart={() => setIsComposing(true)}
+                      onCompositionEnd={() => setIsComposing(false)}
+                    />
+                  </Box>
+                  {(tags ?? []).map((tag) => (
+                    <MenuItem key={tag.id} value={tag.id}>
+                      <Checkbox
+                        checked={(field.value ?? []).includes(tag.id)}
+                      />
+                      {tag.name}
+                    </MenuItem>
+                  ))}
+                  <Button
+                    variant="outlined"
+                    sx={{ mx: 1, my: 1 }}
+                    disabled={
+                      !tagSearchDebounce.trim() || createTagMutation.isPending
+                    }
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      createTagMutation.mutate(tagSearchDebounce);
+                    }}
+                  >
+                    {locale.article.addTag}
+                  </Button>{" "}
+                </Select>
+              </FormControl>
+            )}
+          />
+
 
           <Controller
             name="slug"

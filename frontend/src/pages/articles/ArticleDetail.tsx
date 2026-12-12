@@ -11,6 +11,7 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  Chip,
 } from "@mui/material";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -172,10 +173,27 @@ export default function ArticleDetail() {
         </Typography>
 
         {article.updatedAt && (
-          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 4 }}>
+          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
             {locale.article.updatedAt}
             {authorName}@{formatDate(new Date(article.updatedAt))}
           </Typography>
+        )}
+
+        {(article.category || (article.tags ?? []).length > 0) && (
+          <Box
+            sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 4 }}
+          >
+            {article.category && (
+              <Chip
+                label={article.category.name}
+                color="primary"
+                size="small"
+              />
+            )}
+            {(article.tags ?? []).map((tag) => (
+              <Chip key={tag.id} label={tag.name} size="small" variant="outlined" />
+            ))}
+          </Box>
         )}
 
         <Box

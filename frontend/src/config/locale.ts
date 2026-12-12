@@ -44,6 +44,11 @@ export const locale = {
     deleteError: "刪除失敗",
     edit: "編輯 (Edit)",
     trash: "刪除 (Trash)",
+    categoryLabel: "分類 (Category)",
+    tagsLabel: "標籤 (Tags)",
+    noCategory: "無分類 (No category)",
+    addTag: "新增標籤",
+    newTagPlaceholder: "輸入新標籤名稱",
   },
   myArticles: {
     title: "我的文章 (My Articles)",
