@@ -16,8 +16,15 @@ export interface PageLayoutProps {
   subtitle?: ReactNode;
   /** Page content. */
   children: ReactNode;
-  /** Container width for the header (and content, when contained). */
-  maxWidth?: ContainerProps["maxWidth"];
+  /**
+   * Container width for the header (and content, when contained).
+   * A number is treated as a pixel max-width (e.g. a 760px reading column).
+   */
+  maxWidth?: ContainerProps["maxWidth"] | number;
+  /** Hide the accent rule under the title (e.g. editorial article pages). */
+  hideAccent?: boolean;
+  /** Bottom margin of the header block, in spacing units. */
+  headerMb?: number | { xs: number; sm: number };
   /** Optional element rendered above the title (e.g. a back button). */
   topAction?: ReactNode;
   /** Optional element rendered at the right of the title row (e.g. a menu). */
@@ -51,6 +58,8 @@ export default function PageLayout({
   subtitle,
   children,
   maxWidth = "md",
+  hideAccent = false,
+  headerMb,
   topAction,
   actions,
   headerExtra,
@@ -88,16 +97,18 @@ export default function PageLayout({
         </Typography>
         {actions && <Box sx={{ flexShrink: 0 }}>{actions}</Box>}
       </Box>
-      <Box
-        aria-hidden="true"
-        sx={{
-          width: 56,
-          height: 3,
-          borderRadius: 2,
-          bgcolor: "primary.main",
-          mb: 2,
-        }}
-      />
+      {!hideAccent && (
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 56,
+            height: 3,
+            borderRadius: 2,
+            bgcolor: "primary.main",
+            mb: 2,
+          }}
+        />
+      )}
       {subtitle && (
         <Typography
           variant="subtitle1"
@@ -135,12 +146,21 @@ export default function PageLayout({
     children
   );
 
+  const containerMaxWidth =
+    typeof maxWidth === "number" ? false : maxWidth;
+  const containerWidthSx =
+    typeof maxWidth === "number" ? { maxWidth } : undefined;
+
   if (!contained) {
     return (
       <Box component={component}>
         <Container
-          maxWidth={maxWidth}
-          sx={{ pt: { xs: 5, sm: 7 }, mb: { xs: 4, sm: 5 } }}
+          maxWidth={containerMaxWidth}
+          sx={{
+            ...containerWidthSx,
+            pt: { xs: 5, sm: 7 },
+            mb: headerMb ?? { xs: 4, sm: 5 },
+          }}
         >
           {header}
         </Container>
@@ -152,10 +172,14 @@ export default function PageLayout({
   return (
     <Box component={component}>
       <Container
-        maxWidth={maxWidth}
-        sx={{ pt: { xs: 5, sm: 7 }, pb: { xs: 5, sm: 7 } }}
+        maxWidth={containerMaxWidth}
+        sx={{
+          ...containerWidthSx,
+          pt: { xs: 5, sm: 7 },
+          pb: { xs: 5, sm: 7 },
+        }}
       >
-        <Box sx={{ mb: { xs: 4, sm: 5 } }}>{header}</Box>
+        <Box sx={{ mb: headerMb ?? { xs: 4, sm: 5 } }}>{header}</Box>
         {content}
       </Container>
     </Box>
