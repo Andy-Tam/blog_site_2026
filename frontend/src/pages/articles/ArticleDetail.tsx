@@ -3,9 +3,7 @@ import { useParams, useNavigate, Link as RouterLink } from "react-router-dom";
 import {
   Container,
   Box,
-  Typography,
   Button,
-  Paper,
   Alert,
   IconButton,
   Menu,
@@ -20,6 +18,7 @@ import {
   deleteArticle,
 } from "../../service/articleService";
 import { locale } from "../../config/locale";
+import PageLayout from "../../components/PageLayout";
 import { formatDate } from "../../utils/datetime-utils";
 import { useAppSelector } from "../../store/hook";
 
@@ -76,6 +75,14 @@ export default function ArticleDetail() {
   const ableToEdit =
     Boolean(loginUser) && loginUser.id === article?.createdByUser?.id;
   const authorName = article?.createdByUser?.displayName;
+  const articleMeta = [
+    authorName,
+    article?.updatedAt
+      ? `${locale.article.updatedAt}${formatDate(new Date(article.updatedAt))}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   if (loading) {
     return (
@@ -107,35 +114,21 @@ export default function ArticleDetail() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 3, sm: 5 } }}>
-      <Box sx={{ mb: 3 }}>
-        <Button
-          variant="text"
-          color="inherit"
-          onClick={() => navigate("/")}
-        >
+    <PageLayout
+      title={article.title}
+      titleSize="large"
+      subtitle={articleMeta || undefined}
+      paper
+      component="article"
+      contentSx={{ p: { xs: 3, sm: 5 } }}
+      topAction={
+        <Button variant="text" color="inherit" onClick={() => navigate("/")}>
           {locale.nav.backToListArrow}
         </Button>
-      </Box>
-
-      <Paper
-        component="article"
-        elevation={0}
-        variant="outlined"
-        sx={{
-          position: "relative",
-          p: { xs: 3, sm: 5 },
-          borderRadius: 3,
-        }}
-      >
-        {deleteError && (
-          <Alert severity="error" sx={{ mb: 3 }}>
-            {deleteError}
-          </Alert>
-        )}
-        {/* 右上角三點按鈕 */}
-        {ableToEdit && (
-          <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
+      }
+      actions={
+        ableToEdit ? (
+          <>
             <IconButton
               size="small"
               onClick={handleMenuClick}
@@ -174,37 +167,14 @@ export default function ArticleDetail() {
                 {locale.article.trash}
               </MenuItem>
             </Menu>
-          </Box>
-        )}
-
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{
-            mb: 2,
-            pr: ableToEdit ? 5 : 0,
-            fontSize: { xs: "1.75rem", sm: "2.5rem" },
-            overflowWrap: "anywhere",
-          }}
-        >
-          {article.title}
-        </Typography>
-
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          {authorName ? `${authorName} · ` : ""}
-          {article.updatedAt
-            ? `${locale.article.updatedAt}${formatDate(new Date(article.updatedAt))}`
-            : ""}
-        </Typography>
-
-        {(article.category || (article.tags ?? []).length > 0) && (
-          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 3 }}>
+          </>
+        ) : undefined
+      }
+      headerExtra={
+        (article.category || (article.tags ?? []).length > 0) && (
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
             {article.category && (
-              <Chip
-                label={article.category.name}
-                color="primary"
-                size="small"
-              />
+              <Chip label={article.category.name} color="primary" size="small" />
             )}
             {(article.tags ?? []).map((tag) => (
               <Chip
@@ -215,95 +185,99 @@ export default function ArticleDetail() {
               />
             ))}
           </Box>
-        )}
+        )
+      }
+    >
+      {deleteError && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {deleteError}
+        </Alert>
+      )}
+      <Divider sx={{ mb: 4 }} />
 
-        <Divider sx={{ mb: 4 }} />
-
-        {/* 文章內文：閱讀排版 */}
-        <Box
-          sx={(muiTheme) => ({
-            color: "text.primary",
-            fontSize: "1.0625rem",
-            lineHeight: 1.9,
-            overflowWrap: "anywhere",
-            "& > *:first-of-type": { mt: 0 },
-            "& p": { my: 2 },
-            "& h1, & h2, & h3, & h4": {
-              fontFamily: muiTheme.typography.h4.fontFamily,
-              lineHeight: 1.35,
-              mt: 4,
-              mb: 2,
-            },
-            "& h1": { fontSize: "1.75rem" },
-            "& h2": { fontSize: "1.5rem" },
-            "& h3": { fontSize: "1.25rem" },
-            "& a": {
-              color: "primary.main",
-              textDecoration: "underline",
-              textUnderlineOffset: 3,
-            },
-            "& ul, & ol": { pl: 3, my: 2 },
-            "& li": { my: 0.5 },
-            "& img": {
-              maxWidth: "100%",
-              height: "auto",
-              borderRadius: 2,
-              display: "block",
-              my: 3,
-            },
-            "& blockquote": {
-              borderLeft: `4px solid ${muiTheme.palette.primary.main}`,
-              pl: 2.5,
-              ml: 0,
-              my: 3,
-              color: "text.secondary",
-              fontStyle: "italic",
-            },
-            "& code": {
-              fontFamily:
-                'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-              fontSize: "0.9em",
-              bgcolor:
-                muiTheme.palette.mode === "dark"
-                  ? "rgba(242, 240, 234, 0.1)"
-                  : "rgba(33, 29, 24, 0.07)",
-              px: 0.75,
-              py: 0.25,
-              borderRadius: 1,
-            },
-            "& pre": {
-              bgcolor: "#1e293b",
-              color: "#f8fafc",
-              p: 2.5,
-              borderRadius: 2,
-              overflowX: "auto",
-              my: 3,
-              lineHeight: 1.6,
-              fontSize: "0.9rem",
-            },
-            "& pre code": { bgcolor: "transparent", p: 0, color: "inherit" },
-            "& table": {
-              borderCollapse: "collapse",
-              width: "100%",
-              my: 3,
-              display: "block",
-              overflowX: "auto",
-            },
-            "& th, & td": {
-              border: `1px solid ${muiTheme.palette.divider}`,
-              p: 1.25,
-              textAlign: "left",
-            },
-            "& hr": {
-              border: "none",
-              borderTop: `1px solid ${muiTheme.palette.divider}`,
-              my: 4,
-            },
-          })}
-          dangerouslySetInnerHTML={{ __html: article.content }}
-        />
-      </Paper>
-    </Container>
+      {/* 文章內文：閱讀排版 */}
+      <Box
+        sx={(muiTheme) => ({
+          color: "text.primary",
+          fontSize: "1.0625rem",
+          lineHeight: 1.9,
+          overflowWrap: "anywhere",
+          "& > *:first-of-type": { mt: 0 },
+          "& p": { my: 2 },
+          "& h1, & h2, & h3, & h4": {
+            fontFamily: muiTheme.typography.h4.fontFamily,
+            lineHeight: 1.35,
+            mt: 4,
+            mb: 2,
+          },
+          "& h1": { fontSize: "1.75rem" },
+          "& h2": { fontSize: "1.5rem" },
+          "& h3": { fontSize: "1.25rem" },
+          "& a": {
+            color: "primary.main",
+            textDecoration: "underline",
+            textUnderlineOffset: 3,
+          },
+          "& ul, & ol": { pl: 3, my: 2 },
+          "& li": { my: 0.5 },
+          "& img": {
+            maxWidth: "100%",
+            height: "auto",
+            borderRadius: 2,
+            display: "block",
+            my: 3,
+          },
+          "& blockquote": {
+            borderLeft: `4px solid ${muiTheme.palette.primary.main}`,
+            pl: 2.5,
+            ml: 0,
+            my: 3,
+            color: "text.secondary",
+            fontStyle: "italic",
+          },
+          "& code": {
+            fontFamily:
+              'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+            fontSize: "0.9em",
+            bgcolor:
+              muiTheme.palette.mode === "dark"
+                ? "rgba(242, 240, 234, 0.1)"
+                : "rgba(33, 29, 24, 0.07)",
+            px: 0.75,
+            py: 0.25,
+            borderRadius: 1,
+          },
+          "& pre": {
+            bgcolor: "#1e293b",
+            color: "#f8fafc",
+            p: 2.5,
+            borderRadius: 2,
+            overflowX: "auto",
+            my: 3,
+            lineHeight: 1.6,
+            fontSize: "0.9rem",
+          },
+          "& pre code": { bgcolor: "transparent", p: 0, color: "inherit" },
+          "& table": {
+            borderCollapse: "collapse",
+            width: "100%",
+            my: 3,
+            display: "block",
+            overflowX: "auto",
+          },
+          "& th, & td": {
+            border: `1px solid ${muiTheme.palette.divider}`,
+            p: 1.25,
+            textAlign: "left",
+          },
+          "& hr": {
+            border: "none",
+            borderTop: `1px solid ${muiTheme.palette.divider}`,
+            my: 4,
+          },
+        })}
+        dangerouslySetInnerHTML={{ __html: article.content }}
+      />
+    </PageLayout>
   );
 }
-
