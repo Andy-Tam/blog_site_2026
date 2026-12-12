@@ -26,7 +26,8 @@ export class ArticlesController {
     @Body() createArticleDto: CreateArticleDto,
     @Req() req: { user: { id: number; username: string } },
   ) {
-    return this.articlesService.create(req, createArticleDto);
+    // return this.articlesService.create(req, createArticleDto);
+    return this.articlesService.createArticle(req, createArticleDto);
   }
 
   @Get()

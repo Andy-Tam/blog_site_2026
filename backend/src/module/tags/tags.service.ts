@@ -1,27 +1,43 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, DeepPartial } from 'typeorm';
+import {
+  DataSource,
+  DeepPartial,
+  FindOptionsWhere,
+  ILike,
+  IsNull,
+  Not,
+} from 'typeorm';
 import { Tag } from './entities/tag.entity.js';
 import { BaseService } from '../base/base.service.js';
+import { NormalBaseService } from '../base/normal-base.service.js';
 
 @Injectable()
-export class TagsService extends BaseService<Tag> {
+export class TagsService extends NormalBaseService<Tag> {
   constructor(dataSource: DataSource) {
     super(dataSource, Tag);
   }
 
-  findAll() {
-    return super.findAll({ order: { name: 'ASC' } });
+  findAllTags(query: { name: string; limit: number }) {
+    const whereClause: FindOptionsWhere<Tag> = {
+      id: Not(IsNull()),
+    };
+    if (!!query.name) whereClause.name = ILike(`%${query.name}%`);
+    return super.findAll({
+      where: whereClause,
+      order: { name: 'ASC' },
+      take: query.limit,
+    });
   }
 
   async create(
     req: { user: { id: number; username: string } },
     dto: DeepPartial<Tag>,
   ) {
-    const name = dto.name?.trim();
+    const name = dto.name?.trim().toLowerCase();
     if (!name) {
       return super.create(req, dto);
     }
-    const existing = await this.repository.findOne({ where: { name } });
+    const existing = await super.findOne({ where: { name } });
     if (existing) {
       return existing;
     }

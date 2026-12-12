@@ -32,21 +32,16 @@ export class ArticlesService extends BaseService<Article> {
     });
   }
 
-  async create(
+  async createArticle(
     req: { user: { id: number; username: string } },
     createArticleDto: CreateArticleDto,
   ) {
     const { tagIds, ...rest } = createArticleDto;
     const tags = await this.resolveTags(tagIds);
-    const payload = this.repository.create({
-      createdAt: new Date(),
-      createdBy: req?.user?.id ?? null,
-      updatedAt: new Date(),
-      updatedBy: req?.user?.id ?? null,
+    const saved = await super.create(req, {
       ...rest,
       tags,
-    });
-    const saved = await this.repository.save(payload);
+    } as Article);
     return this.findOneWithRelations(saved.id);
   }
 

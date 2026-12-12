@@ -41,23 +41,35 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
     queryFn: fetchCategories,
   });
 
+  const [tagSearch, setTagSearch] = useState("");
+  const [tagSearchDebounce, setTagSearchDebounce] = useState("");
+  const [isComposing, setIsComposing] = useState(false);
+
+  useEffect(() => {
+    if (isComposing) return;
+    const timer = setTimeout(() => {
+      setTagSearchDebounce(tagSearch);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [tagSearch, isComposing]);
+
   const { data: tags } = useQuery({
-    queryKey: ["tags"],
-    queryFn: fetchTags,
+    queryKey: ["tags", tagSearchDebounce],
+    queryFn: () => fetchTags(tagSearchDebounce, 5),
   });
 
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const queryClient = useQueryClient();
-  const [newTagName, setNewTagName] = useState("");
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm({
     defaultValues: {
       title: "",
       slug: "",
       content: "",
-      publishStatus: "Drafted",
+      publishStatus: ArticlePublishStatus.DRAFT,
       isPublic: true,
       categoryId: "",
       tagIds: [] as number[],
@@ -80,9 +92,18 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   const createTagMutation = useMutation({
     mutationFn: (name: string) => createTag(name),
     onSuccess: (tag) => {
+      setTagSearch("");
+      setTagSearchDebounce("");
+
+      console.log("tag.id", tag.id);
+      const newTags = [];
       queryClient.invalidateQueries({ queryKey: ["tags"] });
-      setValue("tagIds", [...(getValues("tagIds") ?? []), tag.id]);
-      setNewTagName("");
+      console.log(`getValues("tagIds")`, getValues("tagIds"));
+      if (Array.isArray(getValues("tagIds")))
+        newTags.push(...getValues("tagIds").filter((id) => !!id));
+      newTags.push(tag.id);
+      setValue("tagIds", newTags);
+      // setNewTagName("");
     },
     onError: (err: any) => {
       console.log(err.response?.data?.message);
@@ -225,7 +246,14 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
                   multiple
                   label={locale.article.tagsLabel}
                   value={field.value ?? []}
-                  onChange={field.onChange}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // 過濾掉點擊搜尋框或按鈕時產生的 undefined
+                    const cleanIds = (Array.isArray(val) ? val : [val]).filter(
+                      (id): id is number => typeof id === "number",
+                    );
+                    field.onChange(cleanIds);
+                  }}
                   onBlur={field.onBlur}
                   renderValue={(selected) =>
                     (selected as number[])
@@ -237,6 +265,17 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
                       .join(", ")
                   }
                 >
+                  <Box>
+                    <TextField
+                      fullWidth
+                      sx={{ px: 1, mb: 1 }}
+                      placeholder="search"
+                      value={tagSearch}
+                      onChange={(e) => setTagSearch(e.target.value)}
+                      onCompositionStart={() => setIsComposing(true)}
+                      onCompositionEnd={() => setIsComposing(false)}
+                    />
+                  </Box>
                   {(tags ?? []).map((tag) => (
                     <MenuItem key={tag.id} value={tag.id}>
                       <Checkbox
@@ -245,37 +284,24 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
                       {tag.name}
                     </MenuItem>
                   ))}
+                  <Button
+                    variant="outlined"
+                    sx={{ mx: 1, my: 1 }}
+                    disabled={
+                      !tagSearchDebounce.trim() || createTagMutation.isPending
+                    }
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      createTagMutation.mutate(tagSearchDebounce);
+                    }}
+                  >
+                    {locale.article.addTag}
+                  </Button>{" "}
                 </Select>
               </FormControl>
             )}
           />
 
-          <Box sx={{ display: "flex", gap: 2 }}>
-            <TextField
-              label={locale.article.newTagPlaceholder}
-              variant="outlined"
-              fullWidth
-              value={newTagName}
-              onChange={(e) => setNewTagName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  if (newTagName.trim()) {
-                    createTagMutation.mutate(newTagName.trim());
-                  }
-                }
-              }}
-            />
-            <Button
-              variant="outlined"
-              disabled={
-                !newTagName.trim() || createTagMutation.isPending
-              }
-              onClick={() => createTagMutation.mutate(newTagName.trim())}
-            >
-              {locale.article.addTag}
-            </Button>
-          </Box>
 
           <Controller
             name="slug"

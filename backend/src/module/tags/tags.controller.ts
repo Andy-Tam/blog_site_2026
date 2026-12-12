@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -16,8 +17,8 @@ export class TagsController {
   constructor(private readonly tagsService: TagsService) {}
 
   @Get()
-  findAll() {
-    return this.tagsService.findAll();
+  findAll(@Query() query: { name: string, limit:number }) {
+    return this.tagsService.findAllTags(query);
   }
 
   @Get(':id')

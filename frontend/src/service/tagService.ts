@@ -7,8 +7,13 @@ export interface Tag {
   name: string;
 }
 
-export async function fetchTags(): Promise<Tag[]> {
-  const response = await api.get<Tag[]>(`${API_BASE}/tags`);
+export async function fetchTags(
+  tagSearch?: string,
+  limit?: number,
+): Promise<Tag[]> {
+  const response = await api.get<Tag[]>(
+    `${API_BASE}/tags?${limit?`limit=${limit}`:10}${tagSearch ? "&name=" + tagSearch : ""}`,
+  );
   return response.data;
 }
 
