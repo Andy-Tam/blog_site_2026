@@ -8,7 +8,6 @@ import {
   Paper,
   Alert,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { loginUser } from "../../service/authService";
@@ -18,10 +17,7 @@ import { useAppDispatch } from "../../store/hook";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const theme = useTheme();
   const dispatch = useAppDispatch();
-
-  const isDark = theme.palette.mode === 'dark';
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -51,9 +47,37 @@ export default function LoginPage() {
   const submitting = mutation.isPending;
 
   return (
-    <Container maxWidth="xs" sx={{ py: 8, bgcolor: isDark ? '#16171d' : '#ffffff', minHeight: '80vh', display: 'flex', alignItems: 'center' }}>
-      <Paper elevation={0} variant="outlined" sx={{ p: 4, borderRadius: 2, bgcolor: isDark ? '#1a1a2e' : 'white', width: '100%' }}>
-        <Typography variant="h4" sx={{ fontWeight: "bold", mb: 3, textAlign: 'center' }}>
+    <Container
+      maxWidth="xs"
+      sx={{
+        py: { xs: 5, sm: 8 },
+        minHeight: "70vh",
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
+      <Paper
+        elevation={0}
+        variant="outlined"
+        sx={{ p: { xs: 3, sm: 4 }, borderRadius: 3, width: "100%" }}
+      >
+        <Typography
+          variant="overline"
+          color="primary"
+          sx={{
+            display: "block",
+            textAlign: "center",
+            fontWeight: 700,
+            letterSpacing: "0.22em",
+          }}
+        >
+          {locale.brand}
+        </Typography>
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{ mb: 3, textAlign: "center" }}
+        >
           {locale.auth.loginTitle}
         </Typography>
 
@@ -63,12 +87,18 @@ export default function LoginPage() {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={handleSubmit} sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 3 }}
+        >
           <TextField
             label={locale.auth.usernameLabel}
             variant="outlined"
             fullWidth
             required
+            autoComplete="username"
+            autoFocus
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
@@ -79,6 +109,7 @@ export default function LoginPage() {
             variant="outlined"
             fullWidth
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -86,6 +117,7 @@ export default function LoginPage() {
           <Button
             type="submit"
             variant="contained"
+            disableElevation
             size="large"
             fullWidth
             disabled={submitting}
@@ -93,7 +125,7 @@ export default function LoginPage() {
             {submitting ? locale.auth.loggingIn : locale.auth.loginButton}
           </Button>
 
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
+          <Box sx={{ display: "flex", justifyContent: "space-between", mt: 1 }}>
             <Button component={RouterLink} to="/" size="small">
               {locale.nav.backHome}
             </Button>

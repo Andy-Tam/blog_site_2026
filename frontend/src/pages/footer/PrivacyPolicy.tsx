@@ -1,17 +1,23 @@
-import { Container, Paper, Typography, Button } from "@mui/material";
+import { Box, Container, Paper, Typography, Button } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { locale } from "../../config/locale";
 
 export default function PrivacyPolicy() {
   return (
-    <Container maxWidth="md" sx={{ py: 5 }}>
-      <Paper elevation={0} variant="outlined" sx={{ p: 4, borderRadius: 2 }}>
-        <Typography variant="h4" sx={{ fontWeight: "bold", mb: 3 }}>
+    <Container maxWidth="md" sx={{ py: { xs: 3, sm: 5 } }}>
+      <Paper elevation={0} variant="outlined" sx={{ p: { xs: 3, sm: 4 }, borderRadius: 3 }}>
+        <Typography variant="h4" component="h1" sx={{ mb: 3 }}>
           {locale.footer.privacy}
         </Typography>
-        <Typography
-          variant="body1"
-          sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}
+        <Box
+          sx={{
+            lineHeight: 1.8,
+            mb: 3,
+            color: "text.secondary",
+            "& h2": { color: "text.primary", fontSize: "1.25rem", mt: 4, mb: 1.5 },
+            "& p": { my: 1.5 },
+            "& ul": { pl: 3 },
+          }}
         >
           <p>最後更新：2026 年 12 月 10 日</p>
           <p>
@@ -124,7 +130,7 @@ export default function PrivacyPolicy() {
             will be posted on this page, and the &quot;last updated&quot; date
             above will be revised.
           </p>
-        </Typography>
+        </Box>
         <Button variant="outlined" component={RouterLink} to="/">
           {locale.nav.backHome}
         </Button>

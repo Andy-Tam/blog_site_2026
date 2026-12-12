@@ -11,8 +11,9 @@ import {
   InputLabel,
   Checkbox,
   FormControl,
+  FormControlLabel,
+  Alert,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -44,6 +45,7 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   const [tagSearch, setTagSearch] = useState("");
   const [tagSearchDebounce, setTagSearchDebounce] = useState("");
   const [isComposing, setIsComposing] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     if (isComposing) return;
@@ -60,8 +62,6 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   });
 
   const navigate = useNavigate();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
   const queryClient = useQueryClient();
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm({
@@ -95,10 +95,8 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
       setTagSearch("");
       setTagSearchDebounce("");
 
-      console.log("tag.id", tag.id);
       const newTags = [];
       queryClient.invalidateQueries({ queryKey: ["tags"] });
-      console.log(`getValues("tagIds")`, getValues("tagIds"));
       if (Array.isArray(getValues("tagIds")))
         newTags.push(...getValues("tagIds").filter((id) => !!id));
       newTags.push(tag.id);
@@ -106,7 +104,7 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
       // setNewTagName("");
     },
     onError: (err: any) => {
-      console.log(err.response?.data?.message);
+      setSubmitError(err.response?.data?.message || locale.article.addTag);
     },
   });
 
@@ -120,11 +118,14 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
       navigate(`/articles/${d.slug}`);
     },
     onError: (err: any) => {
-      console.log(err.response?.data?.message);
+      setSubmitError(
+        err.response?.data?.message || locale.article.publishError,
+      );
     },
   });
 
   const onSubmit = (data: any) => {
+    setSubmitError("");
     mutation.mutate({
       ...data,
       categoryId:
@@ -138,25 +139,24 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
   const submitting = mutation.isPending;
 
   return (
-    <Container
-      maxWidth="md"
-      sx={{ py: 5, bgcolor: isDark ? "#16171d" : "#ffffff" }}
-    >
+    <Container maxWidth="md" sx={{ py: { xs: 3, sm: 5 } }}>
       <Paper
         elevation={0}
         variant="outlined"
-        sx={{ p: 4, borderRadius: 2, bgcolor: isDark ? "#1a1a2e" : "white" }}
+        sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: 3 }}
       >
         <Box
           sx={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            flexWrap: "wrap",
+            gap: 2,
             mb: 3,
           }}
         >
           <Typography variant="h4" sx={{ fontWeight: "bold" }}>
-            {locale.article.createTitle}
+            {mode === "edit" ? locale.editArticle.title : locale.article.createTitle}
           </Typography>
           <Button
             variant="outlined"
@@ -166,6 +166,12 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
             {locale.nav.backToList}
           </Button>
         </Box>
+
+        {submitError && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {submitError}
+          </Alert>
+        )}
 
         <Box
           component="form"
@@ -199,7 +205,8 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
                   select
                   value={field.value}
                   onChange={field.onChange}
-                  label="Publish Status"
+                  label={locale.article.publishStatus}
+                  fullWidth
                   defaultValue={ArticlePublishStatus.DRAFT}
                 >
                   <MenuItem value={ArticlePublishStatus.DRAFT}>Draft</MenuItem>
@@ -219,6 +226,11 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
                 select
                 fullWidth
                 label={locale.article.categoryLabel}
+                helperText={
+                  (categories ?? []).length === 0
+                    ? locale.article.noCategoryHint
+                    : undefined
+                }
                 value={field.value ?? ""}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -364,15 +376,27 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
               name="isPublic"
               control={control}
               render={({ field }) => (
-                <>
-                  <Checkbox checked={field.value} onChange={field.onChange} />
-                  {"Public Article"}
-                </>
+                <FormControlLabel
+                  sx={{ mt: 2 }}
+                  control={
+                    <Checkbox
+                      checked={Boolean(field.value)}
+                      onChange={field.onChange}
+                    />
+                  }
+                  label={locale.article.publicArticle}
+                />
               )}
             />
           </Box>
           <Box
-            sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 2 }}
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column-reverse", sm: "row" },
+              justifyContent: "flex-end",
+              gap: 2,
+              mt: 2,
+            }}
           >
             <Button
               variant="outlined"
@@ -390,8 +414,12 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
               disabled={submitting}
             >
               {submitting
-                ? locale.article.publishing
-                : locale.article.publishButton}
+                ? mode === "edit"
+                  ? locale.editArticle.saving
+                  : locale.article.publishing
+                : mode === "edit"
+                  ? locale.editArticle.saveButton
+                  : locale.article.publishButton}
             </Button>
           </Box>
         </Box>

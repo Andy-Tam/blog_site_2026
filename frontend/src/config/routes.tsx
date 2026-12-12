@@ -8,6 +8,7 @@ import RegisterPage from "../pages/auth/RegisterPage";
 import PrivacyPolicy from "../pages/footer/PrivacyPolicy";
 import About from "../pages/footer/About";
 import Contact from "../pages/footer/Contact";
+import NotFound from "../pages/NotFound";
 
 export default function Router() {
   const config: Record<
@@ -84,6 +85,7 @@ export default function Router() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="*" element={<NotFound />} />
       {Object.entries(config).map(([modKey, mod]) => {
         return Object.entries(mod.pages)
           .filter(([, modPage]) => modPage.enable)

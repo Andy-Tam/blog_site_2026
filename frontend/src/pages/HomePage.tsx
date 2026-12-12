@@ -1,70 +1,59 @@
-import { useEffect, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { useState } from "react";
 import {
   Typography,
   Button,
   Container,
   Box,
-  Card,
-  CardContent,
-  CardActions,
-  CircularProgress,
   Alert,
   Pagination,
-  Chip,
+  Skeleton,
 } from "@mui/material";
-import axios from "axios";
-import { formatDate } from "../utils/datetime-utils";
 import { locale } from "../config/locale";
 import { fetchArticles } from "../service/articleService";
 import { useQuery } from "@tanstack/react-query";
-interface User {
-  id: number;
-  username: string;
-  displayName: string;
-}
-interface Article {
-  id: number;
-  title: string;
-  slug: string;
-  content: string;
-  createdAt?: string;
-  updatedAt?: string;
-  createdByUser: User;
-  category?: { id: number; name: string } | null;
-  tags?: { id: number; name: string }[];
-}
-
-
-
-// 去除 HTML 標籤以供列表摘要預覽
-const stripHtml = (html: string) => html.replace(/<[^>]*>?/gm, "");
+import ArticleCard from "../components/ArticleCard";
 
 export default function HomePage() {
   const [page, setPage] = useState<number>(1);
-  const limit = 5
+  const limit = 5;
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["articleList", page],
     queryFn: () => fetchArticles({ currentPage: page, limit }),
   });
 
+  const articles = data?.data ?? [];
 
   return (
     <Box>
       {/* Hero 區塊 */}
       <Box
-        sx={{
-          borderBottom: "1px solid #e2e8f0",
-          py: 6,
-          mb: 4,
-        }}
+        sx={(muiTheme) => ({
+          borderBottom: `1px solid ${muiTheme.palette.divider}`,
+          py: { xs: 5, sm: 8 },
+          mb: { xs: 4, sm: 6 },
+        })}
       >
         <Container maxWidth="md">
-          <Typography variant="h4" gutterBottom>
+          <Typography
+            variant="overline"
+            color="primary"
+            sx={{ fontWeight: 700, letterSpacing: "0.22em" }}
+          >
+            {locale.home.eyebrow}
+          </Typography>
+          <Typography
+            variant="h3"
+            component="h1"
+            sx={{ mt: 1, mb: 2, fontSize: { xs: "2rem", sm: "2.75rem" } }}
+          >
             {locale.home.title}
           </Typography>
-          <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 1 }}>
+          <Typography
+            variant="subtitle1"
+            color="text.secondary"
+            sx={{ maxWidth: 560 }}
+          >
             {locale.home.subtitle}
           </Typography>
         </Container>
@@ -72,17 +61,34 @@ export default function HomePage() {
 
       {/* 文章列表 */}
       <Container maxWidth="md" sx={{ pb: 8 }}>
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }}>
-            {error.message}
+        {error ? (
+          <Alert
+            severity="error"
+            sx={{ mb: 3 }}
+            action={
+              <Button color="inherit" size="small" onClick={() => refetch()}>
+                {locale.home.retry}
+              </Button>
+            }
+          >
+            {locale.home.loadError}
           </Alert>
-        )}
-
-        {isLoading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-            <CircularProgress />
+        ) : isLoading ? (
+          <Box
+            sx={{ display: "flex", flexDirection: "column", gap: 3 }}
+            aria-busy="true"
+            aria-label="載入文章中"
+          >
+            {[0, 1, 2].map((i) => (
+              <Box key={i}>
+                <Skeleton variant="text" width="30%" />
+                <Skeleton variant="text" width="75%" height={40} />
+                <Skeleton variant="text" width="100%" />
+                <Skeleton variant="text" width="90%" />
+              </Box>
+            ))}
           </Box>
-        ) : data.data.length === 0 ? (
+        ) : articles.length === 0 ? (
           <Box sx={{ textAlign: "center", py: 8, color: "text.secondary" }}>
             <Typography variant="h6" gutterBottom>
               {locale.home.noArticles}
@@ -91,107 +97,24 @@ export default function HomePage() {
           </Box>
         ) : (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            {data.data.map((article) => (
-              <Card
-                key={article.id}
-                variant="outlined"
-                sx={{
-                  borderRadius: 2,
-                  transition: "0.2s",
-                  "&:hover": { borderColor: "primary.main", boxShadow: 2 },
-                }}
-              >
-                <CardContent>
-                  <Typography
-                    variant="h5"
-                    component={RouterLink}
-                    to={`/articles/${article.slug}`}
-                    sx={{
-                      fontWeight: "bold",
-                      textDecoration: "none",
-                      color: "inherit",
-                      "&:hover": { color: "primary.main" },
-                      display: "block",
-                      mb: 1,
-                    }}
-                  >
-                    {article.title}
-                  </Typography>
-                  <Typography
-                    variant="subtitle2"
-                    sx={{
-                      color: "inherit",
-                      mb: 2,
-                    }}
-                  >
-                    {locale.article.updatedAt}
-                    {article.createdByUser && (
-                      <>{article.createdByUser?.displayName}@</>
-                    )}
-
-                    {article.updatedAt && (
-                      <>{formatDate(new Date(article.updatedAt))}</>
-                    )}
-                  </Typography>
-
-                  {(article.category || (article.tags ?? []).length > 0) && (
-                    <Box
-                      sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2 }}
-                    >
-                      {article.category && (
-                        <Chip
-                          label={article.category.name}
-                          color="primary"
-                          size="small"
-                        />
-                      )}
-                      {(article.tags ?? []).map((tag) => (
-                        <Chip
-                          key={tag.id}
-                          label={tag.name}
-                          size="small"
-                          variant="outlined"
-                        />
-                      ))}
-                    </Box>
-                  )}
-
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{
-                      display: "-webkit-box",
-                      WebkitLineClamp: 3,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {stripHtml(article.content)}
-                  </Typography>
-                </CardContent>
-
-                <CardActions sx={{ px: 2, pb: 2 }}>
-                  <Button
-                    size="small"
-                    component={RouterLink}
-                    to={`/articles/${article.slug}`}
-                  >
-                    {locale.home.readMore}
-                  </Button>
-                </CardActions>
-              </Card>
+            {articles.map((article) => (
+              <ArticleCard key={article.id} article={article} />
             ))}
           </Box>
         )}
 
         {/* Paginate Component */}
-        {!isLoading && (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+        {!isLoading && !error && (data?.totalPages ?? 0) > 1 && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
             <Pagination
-              count={data.totalPages}
-              page={data.page}
-              onChange={(_e, val) => setPage(val)}
+              count={data?.totalPages}
+              page={data?.page ?? page}
+              onChange={(_e, val) => {
+                setPage(val);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
               color="primary"
+              aria-label="文章列表分頁"
             />
           </Box>
         )}
