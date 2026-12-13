@@ -1,0 +1,18 @@
+{
+  "name": "ANTRATA",
+  "short_name": "ANTRATA",
+  "description": "ANTRATA — 記錄技術文章、學習筆記，同埋日常思考與生活隨筆。",
+  "lang": "zh-Hant",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14161c",
+  "theme_color": "#14161c",
+  "icons": [
+    {
+      "src": "/favicon.jpeg",
+      "type": "image/jpeg",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}

@@ -152,6 +152,7 @@ describe('ArticlesService ownership checks (update/remove/create)', () => {
       isPublic: false,
       publishStatus: PublishStatus.DRAFT,
       tags: [],
+      updatedBy: undefined as number | undefined,
       ...overrides,
     };
   }

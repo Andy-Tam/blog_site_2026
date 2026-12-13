@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#14161c"/>
+  <rect x="96" y="150" width="72" height="6" rx="3" fill="#b79cff"/>
+  <text x="96" y="270" font-family="Georgia, 'Noto Serif TC', serif" font-size="110" font-weight="700" fill="#f2f0ea" letter-spacing="8">ANTRATA<tspan fill="#b79cff">.</tspan></text>
+  <text x="100" y="360" font-family="'Noto Sans TC', 'PingFang TC', sans-serif" font-size="44" fill="#a8adb8">技術、學習與生活隨筆</text>
+  <text x="100" y="430" font-family="'Noto Sans TC', 'PingFang TC', sans-serif" font-size="30" fill="#a8adb8">寫低所學，記下生活</text>
+</svg>
