@@ -5,6 +5,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import env from '../library/env.js';
 import { UserService } from '../module/users/user.service.js';
 import { Request } from 'express';
+import { ACCESS_TOKEN_COOKIE_NAME } from '../module/auth/auth.constants.js';
 
 interface JwtPayload {
   id: number;
@@ -21,7 +22,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       //   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (req: Request) => req?.cookies?.access_token ?? null,
+        (req: Request) => req?.cookies?.[ACCESS_TOKEN_COOKIE_NAME] ?? null,
         ExtractJwt.fromAuthHeaderAsBearerToken,
       ]),
       ignoreExpiration: false,
