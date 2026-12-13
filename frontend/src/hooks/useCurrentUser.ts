@@ -1,7 +1,5 @@
 // src/hooks/useCurrentUser.ts
 import { useQuery } from "@tanstack/react-query";
-import { setCredentials } from "../store/authSlice";
-import { useDispatch } from "react-redux";
 import { getMe } from "../service/authService";
 
 export interface CurrentUser {

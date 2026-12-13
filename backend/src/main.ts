@@ -7,8 +7,11 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
+  if (env.TRUST_PROXY) {
+    app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  }
   app.use(cookieParser());
-  app.enableCors({ origin: env.CORS_WHITELIST, credentials: true });
-  await app.listen(process.env.PORT ?? 3000);
+  app.enableCors({ origin: env.CORS_ORIGINS, credentials: true });
+  await app.listen(env.PORT);
 }
 await bootstrap();

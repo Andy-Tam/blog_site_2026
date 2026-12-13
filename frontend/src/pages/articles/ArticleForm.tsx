@@ -87,8 +87,9 @@ export default function ArticleForm({ mode }: { mode?: "edit" | "create" }) {
       publishStatus: existingArticle.publishStatus ?? "DRAFT",
       // The article API returns the full category object; use it as the
       // default value so an existing article keeps its category in edit mode.
-      categoryId:
+      categoryId: String(
         existingArticle.category?.id ?? existingArticle.categoryId ?? "",
+      ),
       tagIds: existingArticle.tags?.map((tag) => tag.id) ?? [],
     });
   }, [existingArticle, mode, reset]);

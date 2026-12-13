@@ -1,0 +1,7 @@
+# Cloudflare Pages redirects.
+# Sitemap is generated dynamically by the backend. Uncomment and replace
+# the API domain to proxy it at the site root (status 200 = rewrite):
+# /sitemap.xml  https://api.example.com/sitemap.xml  200
+
+# SPA fallback: all other paths serve the React app.
+/*  /index.html  200
