@@ -3,7 +3,13 @@ import { createSlice } from "@reduxjs/toolkit";
 
 
 
-const initialState = {
+export interface AuthUser {
+  id: number;
+  username?: string;
+  displayName?: string;
+}
+
+const initialState: { user: AuthUser | null } = {
   // token: initialToken,
   user: null,
   // isAuthenticated: !!initialToken,

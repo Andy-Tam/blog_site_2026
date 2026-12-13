@@ -21,6 +21,9 @@ import ArticleActionsMenu from "../../components/ArticleActionsMenu";
 import { getSafeReturnPath } from "../../utils/article-navigation";
 import { formatDate } from "../../utils/datetime-utils";
 import { useAppSelector } from "../../store/hook";
+import { useSeo } from "../../hooks/useSeo";
+import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "../../config/site";
+import { getExcerpt } from "../../utils/article-text";
 
 export default function ArticleDetail() {
   const { user: loginUser } = useAppSelector((state) => state.auth);
@@ -85,8 +88,42 @@ export default function ArticleDetail() {
 
   const error = queryError ? locale.article.loadError : "";
   const ableToEdit =
-    Boolean(loginUser) && loginUser.id === article?.createdByUser?.id;
+    Boolean(loginUser) && loginUser?.id === article?.createdByUser?.id;
   const authorName = article?.createdByUser?.displayName;
+
+  // Dynamic SEO: only published + public articles are indexable;
+  // author previews of drafts/private articles stay noindex.
+  const isIndexable =
+    Boolean(article?.isPublic) && article?.publishStatus === "PUBLISHED";
+  const seoDescription = article
+    ? getExcerpt(article.content, 160) || undefined
+    : undefined;
+  useSeo({
+    title: article ? `${article.title} | ${SITE_NAME}` : undefined,
+    description: seoDescription,
+    path: article ? `/articles/${article.slug}` : undefined,
+    noindex: !isIndexable,
+    type: "article",
+    publishedTime: article?.createdAt,
+    modifiedTime: article?.updatedAt,
+    authorName,
+    jsonLd:
+      article && isIndexable
+        ? {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: article.title,
+            description: seoDescription,
+            image: DEFAULT_OG_IMAGE,
+            datePublished: article.createdAt,
+            dateModified: article.updatedAt ?? article.createdAt,
+            author: authorName
+              ? { "@type": "Person", name: authorName }
+              : undefined,
+            mainEntityOfPage: absoluteUrl(`/articles/${article.slug}`),
+          }
+        : undefined,
+  });
   const articleMeta = [
     authorName,
     article?.updatedAt

@@ -3,7 +3,6 @@ import {
   BrowserRouter,
   Link as RouterLink,
   useLocation,
-  useNavigate,
 } from "react-router-dom";
 import {
   AppBar,
@@ -95,7 +94,7 @@ export default function App() {
   };
   const mutation = useMutation({
     mutationFn: logoutUser,
-    onSuccess: (d) => {
+    onSuccess: () => {
       dispatch(logout());
 
       // navigate("/");

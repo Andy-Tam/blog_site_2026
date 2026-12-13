@@ -124,7 +124,7 @@ export default function PageLayout({
 
   const content = paper ? (
     <Paper
-      component={contentComponent}
+      component={contentComponent ?? "div"}
       elevation={0}
       variant="outlined"
       sx={[
@@ -139,7 +139,7 @@ export default function PageLayout({
       {children}
     </Paper>
   ) : contentComponent ? (
-    <Box component={contentComponent} sx={contentSx}>
+    <Box component={contentComponent ?? "div"} sx={contentSx}>
       {children}
     </Box>
   ) : (
@@ -153,7 +153,7 @@ export default function PageLayout({
 
   if (!contained) {
     return (
-      <Box component={component}>
+      <Box component={component ?? "div"}>
         <Container
           maxWidth={containerMaxWidth}
           sx={{
@@ -170,7 +170,7 @@ export default function PageLayout({
   }
 
   return (
-    <Box component={component}>
+    <Box component={component ?? "div"}>
       <Container
         maxWidth={containerMaxWidth}
         sx={{

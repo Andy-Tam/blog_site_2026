@@ -13,6 +13,7 @@ import { Category } from './module/category/entities/category.entity.js';
 import { CategoriesModule } from './module/category/categories.module.js';
 import { Tag } from './module/tags/entities/tag.entity.js';
 import { TagsModule } from './module/tags/tags.module.js';
+import { SitemapModule } from './module/sitemap/sitemap.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -31,17 +32,26 @@ const entities = [Article, User, Category, Tag]
 
     TypeOrmModule.forRoot({
       type: (env.DB_TYPE as any) || 'postgres',
-      host: env.DB_HOST,
-      port: env.DB_PORT,
-      username: env.DB_USER,
-      password: env.DB_PASSWORD,
-      database: env.DB_DATABASE,
+      // Prefer a managed-Postgres connection string when provided.
+      ...(env.DATABASE_URL
+        ? { url: env.DATABASE_URL }
+        : {
+            host: env.DB_HOST,
+            port: env.DB_PORT,
+            username: env.DB_USER,
+            password: env.DB_PASSWORD,
+            database: env.DB_DATABASE,
+          }),
+      ...(env.DB_SSL ? { ssl: { rejectUnauthorized: false } } : {}),
       // autoLoadEntities:true,
       entities,
+      // WARNING: synchronize auto-alters the schema on boot. It is kept
+      // for now (existing behaviour) but must be replaced with TypeORM
+      // migrations before relying on production data — see DEPLOYMENT.md.
       synchronize: true,
     }),
 
-    ArticlesModule, AuthModule, CategoriesModule, TagsModule
+    ArticlesModule, AuthModule, CategoriesModule, TagsModule, SitemapModule
   ],
   controllers: [AppController],
   providers: [AppService],
