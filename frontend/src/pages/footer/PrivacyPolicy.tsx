@@ -41,7 +41,11 @@ export default function PrivacyPolicy() {
             （例如請求時間、IP 位址與錯誤訊息），用於維護網站與排查問題。
           </li>
         </ul>
-        <p>本站不售賣產品、不處理付款，因此不會收集付款資料。</p>
+        <p>
+          本站不售賣產品。讀者如透過下文所述的 Buy Me a Coffee
+          小費功能支持本站，付款會由 Buy Me a Coffee 與 Stripe
+          處理，本站不會收到或儲存你的信用卡等付款資料。
+        </p>
 
         <h2>2. 資料的用途</h2>
         <ul>
@@ -53,10 +57,21 @@ export default function PrivacyPolicy() {
 
         <h2>3. Cookies、流量分析與瀏覽器儲存（localStorage）</h2>
         <p>
-          登入本站時，伺服器會在你的瀏覽器設定一個名為 access_token 的登入
-          cookie，內容是經簽署的登入憑證（JWT，包含用戶編號、用戶名稱與顯示名稱），
-          用來確認你的身分及保持登入狀態。這個 cookie
-          是提供登入功能所必需的，並非廣告或追蹤 cookie。
+          本站目前不載入廣告或第三方流量分析（analytics）追蹤工具。
+          日後如加入流量分析，本站會在啟用前或啟用時更新本政策，
+          說明收集的資料與用途，並在需要時先取得你的同意。
+        </p>
+        <p>
+          本站頁面載入了 Buy Me a Coffee 的浮動小費按鈕（widget），
+          該 script 由 cdnjs.buymeacoffee.com 提供。當你瀏覽本站時，
+          你的瀏覽器會連接到 Buy Me a Coffee，對方可能會收到你的 IP
+          位址與瀏覽器資料，並可能在其服務中設定自己的 cookies，
+          相關處理受 Buy Me a Coffee 的私隱政策約束。這個 widget
+          只用於提供小費功能，並非流量分析工具；你如使用該功能付款，
+          付款資料會由 Buy Me a Coffee 與 Stripe 處理，本站不會收到你的信用卡資料。
+        </p>
+        <p>
+          為了讓你保持登入狀態與記住偏好，本站會在你的瀏覽器 localStorage 儲存：
         </p>
         <ul>
           <li>
