@@ -28,11 +28,14 @@
 
 1. **先 merge PR #4**（Privacy Policy cookie 更新 + session 到期修正），
    否則公開嘅私隱政策同實際 cookie 行為唔一致。
-2. **TypeORM `synchronize: true`**（`backend/src/app.module.ts`）：
-   而家每次開機都會自動改 DB schema。細 project 方便，但 production
-   有真數據之後，改 entity 可能直接 drop column／table。
-   上線累積數據之前，應該轉用 TypeORM migrations 並關閉 synchronize。
-   呢次部署準備冇改呢個行為，只係標示風險。
+2. **Database schema 用 migrations**：`synchronize` 而家只喺
+   development 預設開啟，production 預設關閉（可用
+   `DB_SYNCHRONIZE=true/false` 覆寫，唔好喺 production 開）。
+   全新 database 第一次部署要先跑 initial migration 建表，
+   再跑 category seed：
+   `cd backend && npm run migration:run && npm run seed:categories`
+   （seed 名稱喺 `backend/src/database/category-seed.config.ts`，
+   跑之前確認名單；seed 係 idempotent，跑多次唔會重複入。）
 3. **換 placeholder 網域**：搜尋全 repo 嘅 `antrata.pages.dev` 同
    `example.com`，包括 `frontend/index.html`、`frontend/public/robots.txt`、
    `frontend/public/_redirects`（取消註解 sitemap proxy 嗰行），
@@ -153,4 +156,4 @@ Postgres 可以用平台內置，或者 Neon／Supabase 免費層
 - [ ] 發布一篇公開文章，確認 sitemap 有佢、草稿冇出現
 - [ ] Search Console 驗證 + 提交 sitemap
 - [ ] DB 備份策略（託管平台自動備份或定期 dump）
-- [ ] 計劃 TypeORM migrations，關閉 `synchronize`
+- [ ] 全新 DB 已跑 `npm run migration:run` + `npm run seed:categories`，production `DB_SYNCHRONIZE` 未開

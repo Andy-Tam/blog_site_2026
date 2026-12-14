@@ -22,6 +22,15 @@ export default {
   DB_DATABASE: process.env['DB_DATABASE'],
   // Managed Postgres (Neon/Supabase) usually requires TLS.
   DB_SSL: process.env['DB_SSL'] === 'true',
+  // TypeORM schema auto-sync. Explicit DB_SYNCHRONIZE=true/false wins;
+  // otherwise on in development, OFF in production (use migrations —
+  // see backend/src/database/). Never enable against production data.
+  DB_SYNCHRONIZE:
+    process.env['DB_SYNCHRONIZE'] === 'true'
+      ? true
+      : process.env['DB_SYNCHRONIZE'] === 'false'
+        ? false
+        : (process.env['NODE_ENV'] ?? 'development') !== 'production',
 
   JWT_SECRET: process.env['JWT_SECRET'] ?? '',
   USER_PASSWORD_HASH_ROUND: process.env['USER_PASSWORD_HASH_ROUND'] ?? 10,
