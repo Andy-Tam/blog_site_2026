@@ -71,7 +71,7 @@ export default function PrivacyPolicy() {
           付款資料會由 Buy Me a Coffee 與 Stripe 處理，本站不會收到你的信用卡資料。
         </p>
         <p>
-          為了讓你保持登入狀態與記住偏好，本站會在你的瀏覽器 localStorage 儲存：
+          為了讓你保持登入狀態，本站會設定一個必要的登入 cookie（access_token），其特性如下：
         </p>
         <ul>
           <li>
