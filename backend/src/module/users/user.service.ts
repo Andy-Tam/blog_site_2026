@@ -10,6 +10,13 @@ export class UserService extends BaseService<User> {
     super(dataSource, User);
   }
 
+  // Counts every row, including soft-deleted users. Used by the
+  // first-account registration check: a deleted author account must
+  // not reopen public registration.
+  countAll() {
+    return this.repository.count();
+  }
+
   update(
     req: { user: { id: number; username: string } },
     id: number,

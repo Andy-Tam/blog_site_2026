@@ -129,9 +129,6 @@ export default function LoginPage() {
             <Button component={RouterLink} to="/" size="small">
               {locale.nav.backHome}
             </Button>
-            <Button component={RouterLink} to="/auth/register" size="small">
-              {locale.nav.register}
-            </Button>
           </Box>
         </Box>
       </Paper>
