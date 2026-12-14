@@ -1,4 +1,9 @@
-import { Injectable, Req, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  Req,
+  UnauthorizedException,
+} from '@nestjs/common';
 // import { UserService } from '../users/users.service.js';
 import { JwtService } from '@nestjs/jwt';
 // import { User } from '../users/entities/user.entity.js';
@@ -39,6 +44,13 @@ export class AuthService {
   }
 
   async register(req: any, dto: RegisterDto) {
+    // First-account mode: public registration is only open while the
+    // users table is empty, so the author can create the first account
+    // on a fresh production database. Once any account exists (even a
+    // soft-deleted one), registration is closed for everyone.
+    if ((await this.usersService.countAll()) > 0) {
+      throw new ForbiddenException('註冊已關閉');
+    }
     const normalisedUsername = dto.username.trim().toLowerCase();
     const existing = await this.usersService.findOne({
       where: {

@@ -213,16 +213,7 @@ export default function App() {
                         </MenuItem>
                       </Menu>
                     </>
-                  ) : (
-                    <Button
-                      variant="contained"
-                      disableElevation
-                      component={RouterLink}
-                      to="/auth/login"
-                    >
-                      {locale.nav.login}
-                    </Button>
-                  )}
+                  ) : null}
 
                   <IconButtonComponent />
                 </Box>
