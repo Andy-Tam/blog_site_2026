@@ -3,21 +3,14 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import env from './library/env.js';
-import { DatabaseType } from 'typeorm';
 import { ArticlesModule } from './module/articles/articles.module.js';
-import { Article } from './module/articles/entities/article.entity.js';
 import { AuthModule } from './module/auth/auth.module.js';
-import { User } from './module/users/entities/user.entity.js';
-import { Category } from './module/category/entities/category.entity.js';
 import { CategoriesModule } from './module/category/categories.module.js';
-import { Tag } from './module/tags/entities/tag.entity.js';
 import { TagsModule } from './module/tags/tags.module.js';
 import { SitemapModule } from './module/sitemap/sitemap.module.js';
+import { dataSourceOptions } from './database/data-source.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
-
-const entities = [Article, User, Category, Tag]
 
 @Module({
   imports: [
@@ -30,26 +23,10 @@ const entities = [Article, User, Category, Tag]
       serviceId: 'backend',
     }),
 
-    TypeOrmModule.forRoot({
-      type: (env.DB_TYPE as any) || 'postgres',
-      // Prefer a managed-Postgres connection string when provided.
-      ...(env.DATABASE_URL
-        ? { url: env.DATABASE_URL }
-        : {
-            host: env.DB_HOST,
-            port: env.DB_PORT,
-            username: env.DB_USER,
-            password: env.DB_PASSWORD,
-            database: env.DB_DATABASE,
-          }),
-      ...(env.DB_SSL ? { ssl: { rejectUnauthorized: false } } : {}),
-      // autoLoadEntities:true,
-      entities,
-      // WARNING: synchronize auto-alters the schema on boot. It is kept
-      // for now (existing behaviour) but must be replaced with TypeORM
-      // migrations before relying on production data — see DEPLOYMENT.md.
-      synchronize: true,
-    }),
+    // Connection options live in database/data-source.ts (shared with
+    // the migration CLI and seed script). synchronize is development-
+    // only by default; production uses migrations.
+    TypeOrmModule.forRoot(dataSourceOptions),
 
     ArticlesModule, AuthModule, CategoriesModule, TagsModule, SitemapModule
   ],
