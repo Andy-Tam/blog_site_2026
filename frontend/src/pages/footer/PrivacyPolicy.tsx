@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
           "& a": { color: "primary.main" },
         }}
         >
-        <p>最後更新：2026 年 12 月 13 日</p>
+        <p>最後更新：2026 年 12 月 15 日</p>
         <h2>1. 我們收集的資料</h2>
         <ul>
           <li>
@@ -57,9 +57,13 @@ export default function PrivacyPolicy() {
 
         <h2>3. Cookies、流量分析與瀏覽器儲存（localStorage）</h2>
         <p>
-          本站目前不載入廣告或第三方流量分析（analytics）追蹤工具。
-          日後如加入流量分析，本站會在啟用前或啟用時更新本政策，
-          說明收集的資料與用途，並在需要時先取得你的同意。
+          <strong>網站分析（Cloudflare Web Analytics）：</strong>
+          本站使用 Cloudflare Web Analytics 了解整體流量與頁面表現，
+          例如瀏覽量、熱門頁面、來源網站、國家／地區、裝置類型及載入速度。
+          根據 Cloudflare 的說明，此服務不會使用 cookies 或 localStorage
+          作分析用途，不會以 IP 位址或瀏覽器資訊追蹤個人，
+          亦不會收集或使用訪客的個人資料作分析。
+          我們看到的是彙總統計，無法由此識別個別訪客。
         </p>
         <p>
           本站頁面載入了 Buy Me a Coffee 的浮動小費按鈕（widget），
@@ -93,9 +97,9 @@ export default function PrivacyPolicy() {
           你可以隨時在瀏覽器設定中查看或刪除本站的 cookies。
         </p>
         <p>
-          本站目前不載入廣告或第三方流量分析（analytics）追蹤工具，
+          本站目前不載入廣告追蹤工具，
           也不會使用上述登入 cookie 作廣告或跨站追蹤。
-          日後如加入流量分析或其他非必要 cookies，本站會在啟用前或啟用時更新本政策，
+          日後如加入其他流量分析或非必要 cookies，本站會在啟用前或啟用時更新本政策，
           說明收集的資料與用途，並在需要時先取得你的同意。
         </p>
         <p>
