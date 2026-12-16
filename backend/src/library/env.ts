@@ -46,9 +46,8 @@ export default {
   ),
 
   // Public site URL used to build absolute sitemap URLs.
-  // TODO(launch): set to the real domain, e.g. https://blog.example.com
   SITE_URL: (
-    process.env['SITE_URL'] ?? 'https://antrata.pages.dev'
+    process.env['SITE_URL'] ?? 'https://antrata.com'
   ).replace(/\/+$/, ''),
 
   // Set to 'true' when running behind a reverse proxy (Render/Railway/

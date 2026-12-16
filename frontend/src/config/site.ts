@@ -3,12 +3,11 @@ import { env } from "./env";
 /**
  * Public site identity used for canonical URLs, Open Graph tags and
  * JSON-LD. Set VITE_SITE_URL in the hosting environment (Cloudflare
- * Pages) to the real domain, e.g. https://blog.example.com — the
- * fallback below is only a placeholder so local builds still produce
- * absolute URLs. Replace it before launch (see DEPLOYMENT.md).
+ * Pages) to the real domain. The fallback below is the production
+ * domain so local builds still produce absolute URLs.
  */
 export const SITE_URL = (
-  env.VITE_SITE_URL || "https://antrata.pages.dev"
+  env.VITE_SITE_URL || "https://antrata.com"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "ANTRATA";

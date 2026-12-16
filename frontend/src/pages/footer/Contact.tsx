@@ -10,7 +10,7 @@ export default function Contact() {
       subtitle={
         <>
           如果你有任何建議、合作邀約或問題，歡迎電郵聯絡我：
-          <Link href="mailto:andytamself@gmail.com">andytamself@gmail.com</Link>
+          <Link href="mailto:hello@antrata.com">hello@antrata.com</Link>
           。網站功能問題或錯誤回報，也可以經電郵告訴我。
         </>
       }
@@ -39,7 +39,7 @@ export default function Contact() {
         這是個人部落格，我會盡量回覆，一般需要數天時間，未必能即時處理。請勿在電郵中傳送密碼或其他敏感個人資料。
       </Typography>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-        <Button variant="contained" href="mailto:andytamself@gmail.com">
+        <Button variant="contained" href="mailto:hello@antrata.com">
           電郵聯絡
         </Button>
         <Button variant="outlined" component={RouterLink} to="/">
