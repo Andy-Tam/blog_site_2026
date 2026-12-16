@@ -1,7 +1,7 @@
 # Cloudflare Pages redirects.
-# Sitemap is generated dynamically by the backend and proxied at the
-# site root (status 200 = rewrite):
-/sitemap.xml  https://api.antrata.com/sitemap.xml  200
+# /sitemap.xml is handled by the Pages Function in
+# frontend/functions/sitemap.xml.ts (Pages _redirects cannot proxy
+# to an external domain, so no sitemap rule belongs here).
 
 # SPA fallback: all other paths serve the React app.
 /*  /index.html  200

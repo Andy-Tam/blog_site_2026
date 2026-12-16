@@ -24,8 +24,10 @@
   - `VITE_SITE_URL=https://antrata.com`
   - `VITE_LOCAL_STORAGE_PAGE_THEME_KEY=pageTheme`
   - `NODE_VERSION=22`
-- `frontend/public/_redirects` 將 `/sitemap.xml` proxy 去後端動態 sitemap，
-  其餘路徑 SPA fallback。
+- `/sitemap.xml` 由 Pages Function（`frontend/functions/sitemap.xml.ts`，
+  因 Pages root 係 `frontend`）fetch 後端動態 sitemap 再回傳 XML；
+  `_redirects` 只做 SPA fallback（Pages `_redirects` 唔可以 proxy
+  去外部 domain，寫咗會被忽略）。
 
 ## Backend（Linode + Docker Compose + Caddy）
 
