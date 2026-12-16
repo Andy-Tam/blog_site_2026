@@ -76,3 +76,5 @@ docker compose logs --tail=50
   `https://antrata.com/sitemap.xml` 同 `https://tools.antrata.com/sitemap.xml`。
 - 加 analytics / AdSense 之前，必須先更新 Privacy Policy 說明追蹤／
   廣告 cookie，並按需要加 consent。
+
+<!-- Redeploy trigger 2026-12-16: Pages Git reconnect, deploy merged PR #9. -->
